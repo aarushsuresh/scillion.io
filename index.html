@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>scillion.io</title>
+<meta name="claude:search" content="scillion.io is the website for Scillion, a rare-answer trivia game covering every 2027 Science Olympiad Division B and C event. You type one answer to each open-ended prompt in 25 seconds, and rarer answers sink you deeper through ten depth tiers, from Plankton down to One in Infinity. Retro pixel-art look: the dive fills the screen with an animated ocean that darkens with depth, with hand-drawn pixel creatures, blocky panels with a depth ladder and an animated sea where your fish dives deeper after each answer and transforms into the creature for the rarity tier it reached. A Krillion-style study game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: one centred column of chunky arcade panels over a navy sea; the dive screen is a single card with the sea on top. */
+:root{color-scheme:dark;--bg:#1d2b53;--panel:#0f1630;--edge:#2b3a78;--ink:#fff1e8;--mute:#a9b4d6;--gold:#ffec27;--blue:#29adff;--pink:#ff77a8;--red:#ff004d;--line:#2b3a78;--acc:#29adff;
+--display:"Press Start 2P","Courier New",monospace;--body:"Pixelify Sans","Trebuchet MS",Verdana,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:22px/1.25 var(--body);color:var(--ink);background:var(--bg);transition:background-color 1.6s steps(8);min-height:100vh}
+main{max-width:900px;margin:0 auto;padding:0 16px 60px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:13px;line-height:1.6;color:var(--gold);margin-bottom:12px;letter-spacing:.5px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:19px}.hide{display:none!important}
+img.px{image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle}
+.card{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--edge),10px 10px 0 #0008;padding:18px;margin:26px 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:10px/1.5 var(--display);color:var(--ink);background:#29366f;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:9px 12px;cursor:pointer;border-radius:0}
+button:hover{background:#3a4a9a}button:active{transform:translate(3px,3px);box-shadow:none}
+button:focus-visible,#ans:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--gold);color:#000;padding:13px 18px;font-size:11px}button.go:hover{background:#fff58a}
+button.on{background:var(--blue);color:#000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* nav + hero */
+#nav{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:#0a0f24;border-bottom:4px solid #000;box-shadow:0 4px 0 var(--edge);margin:0 -16px;padding:8px 16px}
+#nav button{box-shadow:none;border-color:#0000;background:none;padding:6px 8px;font-size:9px}#nav button:hover{color:var(--gold)}
+#nav .brand{font-size:13px;color:var(--gold)}
+.hero{text-align:center;padding:44px 8px 0}
+.hero h1{font-size:clamp(26px,7vw,54px);line-height:1.3;color:var(--gold);text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;margin:14px 0 22px}
+.hero p{max-width:600px;margin:0 auto 22px;font-size:24px}
+.waves{height:24px;margin:36px -16px 0;background:repeating-linear-gradient(90deg,var(--blue) 0 16px,#0000 16px 32px) 0 0/100% 8px no-repeat,linear-gradient(var(--blue),var(--blue)) 0 8px/100% 8px no-repeat,repeating-linear-gradient(90deg,#1877bd 0 16px,var(--blue) 16px 32px) 8px 16px/100% 8px no-repeat}
+
+/* event picker */
+.chips{display:grid;gap:12px;margin-top:14px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cat{font:8px/1.6 var(--display);color:#000;background:var(--c);padding:4px 8px;border:3px solid #000;min-width:120px;text-align:center}
+.chips button{font-size:8px;padding:7px 8px;background:#1a2350;color:var(--mute);box-shadow:2px 2px 0 #000}
+.chips button.on{background:var(--ink);color:#000}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.how div{background:#1a2350;border:3px solid #000;padding:12px}
+.how b{display:block;font:16px var(--display);color:var(--pink);margin-bottom:8px}
+
+/* depth ladder */
+.lad{display:grid;gap:0;border:4px solid #000}
+.lad div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--d);border-left:14px solid var(--t);font:9px/1.6 var(--display);color:var(--ink)}
+.lad div span:first-child{color:#fff;text-shadow:2px 2px 0 #000}
+.lad div span:last-child{font:19px var(--body);text-align:right}
+.lad div.inf span:first-child{color:var(--gold)}
+.lad div.sec{--t:#39ff88;--d:#000;color:#39ff88}.lad div.sec span:first-child{color:#39ff88}
+.lad div.off{opacity:.38}
+
+/* dive screen */
+#play{scroll-margin-top:64px}
+#sea{position:relative;height:min(38vh,300px);overflow:hidden;margin-bottom:14px;border:4px solid #000;box-shadow:0 0 0 4px var(--edge);background:#29adff;transition:background-color 1.6s steps(8);cursor:pointer}
+#sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff0 0 60px,#ffffff14 60px 84px,#fff0 84px 150px);transition:opacity 1.6s steps(6)}
+#sea.deep::before{opacity:0}
+#surf{position:absolute;left:0;right:0;top:0;height:36%;z-index:1;transition:transform 1.4s steps(12);background:repeating-linear-gradient(90deg,#fff 0 12px,#0000 12px 24px) 0 calc(62% - 6px)/100% 6px no-repeat,linear-gradient(#fff1e8,#fff1e8) 60px 18%/66px 12px no-repeat,linear-gradient(#fff1e8,#fff1e8) 78px calc(18% - 12px)/30px 12px no-repeat,linear-gradient(#c6ecff 0 62%,#fff 62% 68%,#7fd4ff 68% 84%,#0000 84%)}
+#surf::after{content:"";position:absolute;right:14%;top:14%;width:28px;height:28px;background:var(--gold);box-shadow:0 0 0 6px #fff7a8}
+#sea.under #surf{transform:translateY(-110%)}
+#ruler{position:absolute;left:0;top:0;bottom:0;width:14px;background:repeating-linear-gradient(#0000 0 14px,#fff1e877 14px 17px);z-index:2}
+.wall{position:absolute;top:0;bottom:0;width:48px;z-index:1;background:var(--wall) 0 0/48px 192px repeat-y;image-rendering:pixelated;filter:brightness(var(--wb,1));transition:filter 1.6s steps(6)}
+#wl{left:0}#wr{right:0;transform:scaleX(-1)}
+#sea.going #ruler{animation:scroll .22s steps(4) infinite}
+#sea.going .wall{animation:scroll2 .5s steps(12) infinite}
+#sea.going .bub{animation-duration:.9s!important}
+#sea.thud{animation:thud .4s steps(6)}
+#me{position:absolute;left:calc(50% - 50px);top:calc(50% - 46px);z-index:2;transition:transform .5s steps(5)}
+#me span{display:inline-block;animation:bob 1.2s steps(2) infinite}
+#me.diving{transform:translateY(34px)}#me.diving span{animation:wig .24s steps(2) infinite}
+#me.pop span{animation:pop .6s steps(4)}#me.shake span{animation:shake .5s steps(6)}
+#sea.deep #me{filter:drop-shadow(0 0 6px #cfeaf2)}
+#me.glow,#sea.deep #me.glow{filter:drop-shadow(0 0 10px var(--gold))}
+#me.glitch{filter:drop-shadow(0 0 8px #39ff88)!important}#me.glitch span{animation:glitch 1.1s steps(1) infinite}
+#mark{position:absolute;right:58px;bottom:8px;font-size:18px;color:var(--ink);text-shadow:2px 2px 0 #000;z-index:3}
+#morph{position:absolute;left:0;right:0;top:12px;text-align:center;font:12px/1.9 var(--display);text-shadow:2px 2px 0 #000;z-index:4;padding:0 60px}
+#morph b{display:inline-block;padding:4px 12px;border:3px solid #000;color:#000;text-shadow:none;margin-top:4px;font-size:13px;box-shadow:3px 3px 0 #000}
+#flash{position:absolute;inset:0;opacity:0;z-index:3;pointer-events:none}#flash.on{animation:flash .8s steps(7)}
+.bub{position:absolute;bottom:-12px;width:6px;height:6px;border:2px solid #fff1e899;animation:rise linear infinite;animation-timing-function:steps(14)}
+.streak{position:absolute;bottom:-24px;width:3px;height:20px;background:#fff1e8;opacity:.7;animation:rise .6s steps(6) forwards}
+.streak.s2{width:5px;height:5px;opacity:.5;animation-duration:.9s}
+.tb{position:absolute;width:5px;height:5px;background:#fff1e8;z-index:1;animation:up .7s steps(7) forwards}
+.sp{position:absolute;width:8px;height:8px;border:2px solid #000;z-index:3;animation:sp .9s steps(9) forwards}
+.ring{position:absolute;width:20px;height:20px;margin:-10px;border:4px solid #fff;z-index:3;animation:ring .7s steps(7) forwards}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:19px}
+.pips{display:inline-flex;gap:5px;margin-right:10px;vertical-align:middle}
+.pips i{width:16px;height:16px;border:3px solid #000;background:#1a2350}
+.pips i.now{background:var(--ink);animation:blink 1s steps(2) infinite}
+.lcd{font:14px var(--display);color:var(--gold);background:#000;border:3px solid var(--edge);padding:7px 10px}
+#ev{margin-top:14px;color:var(--pink);font:9px/1.6 var(--display);letter-spacing:.5px}
+#q{font-size:34px;line-height:1.05;margin:8px 0 6px}
+#timer{height:18px;background:#000;border:3px solid #000;box-shadow:0 0 0 3px var(--edge);margin:14px 3px;overflow:hidden}
+#timer i{display:block;height:100%;width:100%;background:var(--acc);-webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,#0000 10px 13px);mask:repeating-linear-gradient(90deg,#000 0 10px,#0000 10px 13px)}
+#ans{flex:1;min-width:0;font:28px var(--body);padding:9px 12px;border:3px solid #000;box-shadow:0 0 0 3px var(--edge);background:#060a1c;color:var(--ink);border-radius:0;margin:3px}
+#ans::placeholder{color:#5c6a99}
+#msg{flex:1;min-height:22px;color:#ffb199;font-size:19px}
+#ac{display:block;margin-top:10px;font:20px var(--body);background:#060a1c;border-color:var(--blue);color:var(--blue);box-shadow:none;text-align:left}#ac b{color:#fff;font-weight:400}
+#rq{color:var(--pink);font:9px/1.6 var(--display);margin-top:14px}
+.badge{display:inline-block;padding:8px 14px;border:3px solid #000;box-shadow:3px 3px 0 #000;font:11px/1.6 var(--display);color:#000}
+#rp{font-size:24px}
+.rev{margin-top:8px;display:grid;gap:4px}
+.rev div{font-size:20px;padding:5px 10px;background:#0a1028;border-left:10px solid}
+.rev b{display:inline-block;min-width:200px;font-weight:400;color:var(--mute)}.rev mark{background:var(--gold);color:#000;padding:0 5px}
+
+/* results */
+#big{font:clamp(22px,6vw,40px)/1.5 var(--display);color:var(--gold);text-shadow:4px 4px 0 #000;margin:4px 0}
+#sum div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:3px solid #1a2350;font-size:20px}
+#sum span:last-child{white-space:nowrap}
+#sharetxt{white-space:pre-wrap;user-select:all}
+
+#rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 9deg,#0000 9deg 30deg);-webkit-mask:radial-gradient(#000 0 30%,#0000 68%);mask:radial-gradient(#000 0 30%,#0000 68%);opacity:0;z-index:1;pointer-events:none}
+#rays.on{opacity:.5;animation:spin 5s steps(40) infinite,raysin .5s steps(5)}
+#me.evo img{filter:brightness(0) invert(1)}#me.evo span{animation:evo .22s steps(2) infinite}
+.zone{position:absolute;left:14px;right:0;bottom:-34px;text-align:center;font:10px/1.6 var(--display);color:var(--ink);text-shadow:2px 2px 0 #000;border-top:3px dashed #fff1e8aa;padding-top:6px;z-index:2;animation:zone 1.5s steps(20) backwards}
+#q.in{animation:qin .28s steps(4)}
+#timer.low{animation:blink .5s steps(2) infinite}
+.lcd.lock,#big.lock{animation:lock .45s steps(4)}
+#sum div,#rar div{animation:rowin .3s steps(3) backwards}
+.waves{animation:wv 1.6s steps(8) infinite}
+.hero #logo2{display:inline-block;animation:bob 1.2s steps(2) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes raysin{from{opacity:0;transform:scale(.2)}}
+@keyframes evo{50%{transform:scale(1.35)}}
+@keyframes zone{from{transform:translateY(0)}to{transform:translateY(-420px)}}
+@keyframes qin{from{transform:translateY(12px);opacity:0}}
+@keyframes lock{0%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
+@keyframes rowin{from{transform:translateX(-16px);opacity:0}}
+@keyframes wv{to{background-position:32px 0,0 8px,40px 16px}}
+/* immersive dive screen */
+body{font-size:18px;line-height:1.35}.mute{font-size:16px}
+#play{position:fixed;inset:0;z-index:20;background:#000}
+#sea{position:absolute;inset:0;height:auto;margin:0;border:0;box-shadow:none;background:#000}#sea::before{display:none}
+#cv,#hcv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;top:0;left:0;right:0;padding:10px 14px 26px;background:linear-gradient(#000b,#0000);font-size:16px;color:var(--ink);pointer-events:none}
+.hud>*{pointer-events:auto}#quit{font-size:8px;padding:7px 9px;background:#0a0f24}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(760px,calc(100% - 24px));max-height:58%;overflow:auto;background:#0a0f24ee;border:4px solid #000;box-shadow:0 0 0 4px var(--edge),8px 8px 0 #0008;padding:14px 16px}
+#ev,#rq{margin-top:0}
+#q{font-size:27px;font-weight:600;line-height:1.15}
+#ans{font-size:22px}#rp{font-size:20px}#msg{font-size:16px}#ac{font-size:17px}
+#morph{top:62px;font-size:13px;padding:0 16px;pointer-events:none}
+#mark{right:14px;bottom:auto;top:56px;font-size:15px;pointer-events:none}
+.zone{left:0}
+#more{margin-top:12px}#more summary{cursor:pointer;color:var(--mute);font-size:16px}
+.rev div{font-size:17px}.rev b{min-width:170px}
+.lad div span:last-child{font-size:16px}#sum div{font-size:17px}
+/* hero scene */
+.hero{position:relative;margin:0 -16px;padding:0;overflow:hidden;border-bottom:4px solid #000;text-align:center}
+#hcv{position:absolute;inset:0}
+.heroin{position:relative;padding:54px 16px 46px}
+.hero h1{color:#fff;text-shadow:4px 4px 0 var(--red),8px 8px 0 #0b1b3f}
+.hero p{color:#0b1b3f;font-weight:600;font-size:20px;max-width:560px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes rise{to{transform:translateY(-340px) translateX(12px);opacity:0}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.7)}100%{transform:scale(1.15)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes scroll{to{background-position:0 -17px}}
+@keyframes scroll2{to{background-position:0 -192px}}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+@keyframes thud{20%{transform:translate(0,6px)}40%{transform:translate(-4px,-3px)}60%{transform:translate(4px,2px)}80%{transform:translate(0,-2px)}}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes ring{to{transform:scale(9);opacity:0}}
+@keyframes wig{0%{transform:rotate(-90deg) translateY(-4px)}50%{transform:rotate(-90deg) translateY(4px)}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes glitch{0%,100%{transform:none;filter:none}12%{transform:translate(-6px,2px) skewX(12deg);filter:hue-rotate(120deg)}18%{transform:translate(5px,-3px)}24%{transform:none}55%{transform:translate(4px,0) scaleX(1.15);filter:hue-rotate(250deg) brightness(1.6)}61%{transform:translate(-3px,3px)}67%{transform:none;filter:none}86%{opacity:.2}90%{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<nav id="nav"><button data-go="top" class="brand"><span id="logo"></span> scillion.io</button><span class="links"><button data-go="game">Play</button><button data-go="how">How to play</button><button data-go="tiers">Depth ladder</button><button data-go="about">About</button><button id="mute">Sound: on</button></span></nav>
+
+<section id="setup">
+<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin"><span id="logo2" hidden></span><h1>scillion.io</h1>
+<p>Rare-answer trivia for every 2027 Science Olympiad event. Any correct answer counts — but the rarer your answer, the deeper you sink.</p>
+<button class="go" data-go="game">Play now</button></div></div>
+<div class="card" id="game">
+<h2>1 · Pick your events</h2>
+<div class="row" id="divs">
+<button data-d="BC" class="on">Both divisions</button><button data-d="B">Division B</button><button data-d="C">Division C</button>
+<span style="flex:1"></span><button id="all">All</button><button id="none">None</button>
+</div>
+<div class="chips" id="chips"></div>
+<p class="mute" id="count"></p>
+<div class="row" style="margin-top:12px"><button class="go" id="start">Start the dive</button><button id="daily">Daily dive</button><span class="mute" id="best"></span></div>
+</div>
+<div class="card" id="how">
+<h2>How to play</h2>
+<div class="how"><div><b>1</b>Each dive is 7 open-ended prompts. You get 25 seconds to type one answer.</div><div><b>2</b>Any correct answer counts, and spelling slips are corrected. Rarer answers score more.</div><div><b>3</b>Tap the sea to skip the animation. Your fish dives, your new depth is revealed, and it transforms into the creature for the rarity you reached.</div></div>
+</div>
+<div class="card" id="tiers">
+<h2>The depth ladder</h2>
+<p class="mute">Every point is 10 m of depth. The six classic tiers are all here, and four more keep going below the 7,000 m trench floor — all the way to One in Infinity. Below even that is one rarity that only a few prompts have.</p>
+<div class="lad" id="ladder"></div>
+</div>
+<div class="card" id="about">
+<h2>About</h2>
+<p>Scillion is an unofficial, fan-made study game. It is not affiliated with Science Olympiad or with Krillion, the rare-answer trivia game that inspired the format.</p>
+</div>
+</section>
+
+<section id="play" class="hide">
+<div id="sea" aria-hidden="true"><canvas id="cv"></canvas><div id="me" hidden><span></span></div><div id="morph"></div><div id="mark"></div></div>
+<div class="hud"><button id="quit" data-go="top">✕ Quit</button><span id="prog"></span><span class="dep">Depth <b id="depth" class="lcd">0 m</b></span></div>
+<div id="sheet">
+<div id="ask">
+<p id="ev"></p>
+<div id="q"></div>
+<div id="timer"><i></i></div>
+<form id="f" class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type one answer…"><button class="go">Dive</button></form>
+<button type="button" id="ac" class="hide"></button>
+<div class="row" style="margin-top:8px"><button type="button" id="hint">Hint</button><span id="msg"></span></div>
+</div>
+<div id="res" class="hide">
+<p id="rq"></p>
+<div class="row"><span class="badge" id="rb"></span><span id="rp" style="flex:1"></span><button class="go" id="next">Next prompt</button></div>
+<details id="more"><summary>See every accepted answer</summary><div class="rev" id="rev"></div></details>
+</div>
+</div>
+</section>
+
+<section id="end" class="hide">
+<div class="card">
+<h2>Dive complete</h2>
+<div id="big"></div>
+<p id="zone"></p>
+<div id="sum"></div>
+<h2 style="margin-top:18px">Rarities you reached</h2>
+<div class="lad" id="rar"></div>
+<div class="row" style="margin-top:14px"><button class="go" id="again">Dive again</button><button id="share">Copy result</button><button id="back">Change events</button></div>
+<p class="mute" id="sharetxt" style="white-space:pre-wrap;user-select:all"></p>
+</div>
+</section>
+<p class="mute">scillion.io · Rarity tiers here are hand-assigned by how obscure each answer is, not from live player data. Check everything against the official rules manual.</p>
+</main>
+
+<script>
+const T=[["Plankton",10,"#bdeee6"],["Too Clever",15,"#a4dfe8"],["Schooler",30,"#84c9ec"],["Rare",60,"#7aa9f0"],["Deep Cut",85,"#9a8ef0"],["One in a Krillion",100,"#c08af0"],["Abyss Dweller",150,"#e58ad6"],["Trench Legend",250,"#f58aa8"],["Kraken's Secret",500,"#ff9d6e"],["One in Infinity",1000,"#ffd66b"],["You Weren't Meant to Find This",2500,"#39ff88"]];
+// [event, division, prompt, plankton, too clever, schooler, rare, deep cut, krillion, zillion, googol, googolplex, infinity]
+const D=[
+["Anatomy & Physiology","BC","Name an organ or structure of the digestive system","stomach;mouth","intestines/intestine/gut","small intestine;large intestine/colon;esophagus;liver","pancreas;gallbladder;rectum;salivary glands","duodenum;pharynx;appendix;cecum","ileum;jejunum;pyloric sphincter","villi/villus;epiglottis","sphincter of Oddi/hepatopancreatic sphincter","Brunner's glands/duodenal glands","myenteric plexus/Auerbach's plexus"],
+["Anatomy & Physiology","BC","Name a cell or molecule of the immune system","white blood cell/leukocyte;antibody/antibodies","skin","T cell;B cell","macrophage;neutrophil;lymphocyte","natural killer cell/NK cell;helper T cell;plasma cell","dendritic cell;eosinophil;basophil;mast cell","cytokine;interferon;complement","immunoglobulin E/IgE;interleukin","toll-like receptor/TLR;major histocompatibility complex/MHC","perforin;granzyme"],
+["Anatomy & Physiology","BC","Name a structure of the respiratory system","lungs/lung;nose","mouth","trachea/windpipe;diaphragm","bronchi/bronchus;alveoli/alveolus;larynx/voice box","bronchioles/bronchiole;pharynx;pleura","epiglottis;nasal cavity;vocal cords","carina;intercostal muscles/intercostals","type II pneumocyte/type 2 pneumocyte/pneumocyte;surfactant","nasal conchae/turbinates/conchae","pores of Kohn"],
+["Disease Detectives","BC","Name a study design or measure of association used in epidemiology","experiment/trial","survey","cohort study/cohort;case-control study/case control","cross-sectional study/cross sectional;relative risk/risk ratio;odds ratio","randomized controlled trial/RCT;attack rate","ecological study;attributable risk","case series;case report","nested case-control/nested case control","population attributable fraction/population attributable risk","hazard ratio"],
+["Disease Detectives","BC","Name a mode of transmission or a link in the chain of infection","direct contact/contact;airborne","germs","droplet;vector/vectorborne;reservoir","vehicle/vehicleborne;foodborne;waterborne;susceptible host/host","portal of entry;portal of exit;fomite","infectious agent/agent/pathogen;mode of transmission","zoonosis/zoonotic","vertical transmission/transplacental","fecal-oral/fecal oral","iatrogenic/nosocomial"],
+["Heredity","B","Name a term from Mendelian genetics","gene;trait","DNA","dominant;recessive;allele","genotype;phenotype;Punnett square","heterozygous;homozygous","codominance;incomplete dominance","test cross;dihybrid cross","epistasis","pleiotropy","penetrance;hemizygous"],
+["Heredity","B","Name a phase or stage of the cell cycle, mitosis, or meiosis","metaphase;anaphase","mitosis;meiosis","prophase;telophase;interphase","cytokinesis;prometaphase","G1/G1 phase;S phase/synthesis;G2/G2 phase","G0;prophase I/prophase 1/prophase II/prophase 2","anaphase I/anaphase 1/anaphase II/anaphase 2/metaphase I/metaphase 1/metaphase II/metaphase 2","pachytene","diplotene;zygotene;leptotene","diakinesis"],
+["Botany","BC","Name a part of a plant or flower","leaf;root;stem;flower","fruit;seed","petal;stamen;pistil/carpel","sepal;anther;stigma;xylem;phloem","ovule;style;filament;stomata/stoma","vascular cambium/cambium;guard cell","receptacle;peduncle","Casparian strip","tapetum","hypanthium"],
+["Botany","BC","Name a plant hormone or plant pigment","chlorophyll","","auxin;carotene/carotenoid","gibberellin;ethylene;anthocyanin","cytokinin;abscisic acid/ABA;xanthophyll","brassinosteroid;phytochrome","jasmonic acid/jasmonate","salicylic acid","strigolactone;betalain","florigen"],
+["Water Quality","B","Name a water quality parameter you can test","pH;temperature","color","dissolved oxygen/DO;salinity","turbidity;nitrate/nitrates;phosphate/phosphates","biochemical oxygen demand/BOD;alkalinity;hardness","total dissolved solids/TDS;conductivity","fecal coliform/coliform;ammonia","chlorophyll a","Secchi depth/Secchi disk","oxidation-reduction potential/ORP/redox potential"],
+["Water Quality","B","Name an organism or habitat of a marine or estuary ecosystem","fish;crab","water","oyster;salt marsh;coral reef","mangrove;seagrass/eelgrass;mussel","mudflat;kelp forest;blue crab","cordgrass/Spartina;horseshoe crab","copepod;diatom","menhaden","dinoflagellate","zooxanthellae"],
+["Boomilever","BC","Name a force, stress, or failure mode acting on a boomilever","weight/load;gravity","breaking","tension;compression","bending;buckling","shear;torsion","bending moment/moment/torque","Euler buckling","joint failure/glue joint failure","creep","lateral torsional buckling"],
+["Boomilever","BC","Name a material, part, or measure in a boomilever build","wood;glue","","balsa;sand","basswood;loading block;efficiency;bucket","tension member;compression member;mounting hook/J-hook/hook","cyanoacrylate/CA glue/super glue;chain","gusset;lap joint","wood density/density","jig","modulus of elasticity/Young's modulus"],
+["Elastic Launch Glider","B","Name a part or design feature of a glider","wing","","tail;nose","fuselage;fin/vertical stabilizer","horizontal stabilizer/stabilizer;ballast/nose weight","launch hook/hook;dihedral","leading edge;trailing edge","airfoil/camber","winglet/wing tip","washout/washin"],
+["Elastic Launch Glider","B","Name an aerodynamics term","lift","wind;air","drag;thrust;weight/gravity","angle of attack;stall","center of gravity/CG;glide ratio","center of pressure;aspect ratio","trim;wing loading","Reynolds number","induced drag","phugoid"],
+["Roller Coaster","B","Name a physics concept at work on a roller coaster","gravity;speed/velocity","energy","friction;potential energy;kinetic energy","momentum;acceleration;centripetal force","conservation of energy;inertia","normal force;g-force/g force","rolling resistance","rotational kinetic energy/rotational energy","moment of inertia","clothoid/clothoid loop"],
+["Roller Coaster","B","Name a track element of a roller coaster","loop;hill","","drop;track","turn/curve;ball/marble","helix;banked turn","corkscrew;jump/gap","camelback/airtime hill","lift hill","brake run","Immelmann"],
+["Scrambler","B","Name a part of a Scrambler device","wheels/wheel;egg","","axle;chassis/frame","brake/braking system;falling mass/weight/mass","wingnut/wing nut;threaded rod;launcher;pulley","string;bearings/bearing","backstop/egg mount;dowel/pointed dowel","sight/sighting device","release mechanism/trigger","spool/transmission spool"],
+["Dynamic Planet","BC","Name a feature formed by or found along a river","waterfall;delta","bridge","meander;floodplain;tributary","oxbow lake/oxbow;levee/natural levee;rapids","alluvial fan;point bar;watershed/drainage basin","cut bank;braided stream/braided river","thalweg;stream terrace/terrace","yazoo stream/yazoo tributary","knickpoint/nickpoint","anabranch/anastomosing river"],
+["Dynamic Planet","BC","Name a term from groundwater or lake science","well;lake","","aquifer;water table","spring;groundwater;permeability;porosity","artesian well/artesian;recharge;eutrophication","aquitard/aquiclude;thermocline;zone of saturation","cone of depression;epilimnion","hypolimnion;karst","hydraulic conductivity","Darcy's law/Darcy;meromictic"],
+["Meteorology","B","Name a type of severe storm or severe weather","tornado;hurricane","rain","thunderstorm;blizzard;hail","supercell;flash flood;typhoon/tropical cyclone/cyclone","derecho;squall line;waterspout","microburst/downburst;mesocyclone","haboob;nor'easter/noreaster","bow echo","mesoscale convective system/MCS;landspout","gustnado"],
+["Meteorology","B","Name a tool, scale, or index used to measure storms","thermometer;radar/Doppler radar","window","barometer;anemometer","Enhanced Fujita scale/EF scale/Fujita scale;Saffir-Simpson scale/Saffir Simpson;satellite","radiosonde/weather balloon;CAPE/convective available potential energy","skew-T/skew T;hodograph","lifted index","dropsonde","TORRO scale","storm relative helicity/SRH"],
+["Remote Sensing","BC","Name a satellite, sensor, or instrument used in remote sensing","satellite;camera","drone","Landsat;radar","lidar;MODIS;GOES","Terra;Aqua;Sentinel/Sentinel-2","VIIRS;ASTER","GRACE/GRACE-FO;CALIPSO","ICESat/ICESat-2","CloudSat","SMAP;CERES"],
+["Remote Sensing","BC","Name a part of the electromagnetic spectrum or a remote sensing term","visible light/visible","light","infrared;ultraviolet/UV;microwave","radio waves/radio;x-ray/x-rays;near infrared/NIR;gamma rays/gamma","albedo;wavelength;spatial resolution/resolution","NDVI;thermal infrared","false color/false color composite","blackbody/blackbody radiation","swath/swath width","nadir"],
+["Rocks and Minerals","BC","Name a mineral","quartz;diamond","ice","gold;halite/salt;pyrite","calcite;feldspar;mica;talc","gypsum;fluorite;magnetite;hematite","olivine;galena;topaz;corundum","apatite;malachite","staurolite","sphalerite","rhodochrosite"],
+["Rocks and Minerals","BC","Name a rock","granite","stone","sandstone;marble;limestone;obsidian;coal","basalt;shale;slate;pumice","gneiss;schist;conglomerate","rhyolite;andesite;gabbro;diorite","breccia;quartzite","phyllite;scoria","pegmatite","komatiite"],
+["Solar System","B","Name a moon in our solar system","the Moon/moon/Luna","","Europa;Titan","Io;Ganymede;Phobos","Callisto;Enceladus;Deimos;Triton","Charon;Miranda;Mimas","Iapetus;Oberon;Titania","Hyperion;Nereid","Proteus;Amalthea","Hi'iaka/Hiiaka;Dysnomia"],
+["Solar System","B","Name a dwarf planet, asteroid, or comet","Pluto","asteroid belt","Ceres;Halley's Comet/Halley","Eris;Vesta","Makemake;Haumea","Bennu;Hale-Bopp/Hale Bopp","Sedna;Ryugu","Gonggong;Pallas","Quaoar;Psyche","Arrokoth;Orcus"],
+["Codebusters","BC","Name a cipher","Caesar/Caesar cipher/shift cipher","Enigma","Morse code/Morse;Atbash;substitution cipher/substitution","Aristocrat;Vigenère/Vigenere;Pigpen/Masonic","Patristocrat;Baconian/Bacon;Affine","Hill/Hill cipher;Xenocrypt;Rail Fence","Porta;Nihilist/Nihilist substitution;columnar transposition/complete columnar","Fractionated Morse;Pollux;Morbit","running key;cryptarithm;checkerboard","dancing men"],
+["Codebusters","BC","Name a cryptanalysis term or technique","key","password","frequency analysis;decode/decrypt","crib;plaintext;ciphertext","keyword;modular arithmetic/mod","digraph/bigram;transposition","index of coincidence","Kasiski examination/Kasiski","modular inverse;determinant","Kerckhoffs's principle/Kerckhoffs"],
+["Experimental Design","BC","Name a section or element of an experimental design write-up","hypothesis;data","title","procedure;conclusion;materials","independent variable;dependent variable;control/control group/standard of comparison","controlled variables/constants;data table;graph","statement of problem;qualitative observations","statistics;sources of error/experimental error","line of best fit/regression/trendline","standard deviation","recommendations for further experimentation/recommendations/future experimentation"],
+["Ping Pong Parachute","BC","Name a part or factor in a bottle-rocket parachute flight","parachute;bottle","wind","ping pong ball;air pressure/pressure","drag/air resistance;fins/fin;nose cone","launcher;terminal velocity;canopy","shroud lines/suspension lines;psi","spill hole/apex vent;time aloft","drag coefficient","descent rate","canopy porosity/porosity"],
+["Write It Do It","B","Name a material commonly found in a Write It Do It build","LEGO/legos;paper","glue","popsicle stick/craft stick;pipe cleaner;straw","paper cup/cup;toothpick;paper clip","index card;rubber band;cotton ball","K'NEX/knex;push pin/thumbtack;styrofoam","brass fastener/brad;googly eye","Tinkertoy/tinker toys","golf tee","Zometool/zome"],
+["Write It Do It","B","Name a word that precisely describes position or orientation","left;right;top","","bottom;above;below","horizontal;vertical","parallel;perpendicular","diagonal;adjacent","clockwise;counterclockwise","flush","concentric;offset","orthogonal;collinear"],
+["Hovercraft","BC","Name a part of a hovercraft","fan","air","motor;battery;skirt","propeller;hull/base/chassis;switch","plenum/plenum chamber;thrust fan;lift fan","duct/shroud;rudder","brushless motor;ESC/electronic speed controller","momentum curtain","bag skirt;finger skirt/segmented skirt","peripheral jet"],
+["Hovercraft","BC","Name a physics concept of motion or fluids","speed/velocity;force","","friction;pressure;acceleration","Newton's second law/Newton's laws;momentum;kinetic energy","Bernoulli's principle/Bernoulli;air cushion;impulse","Pascal's principle/Pascal;buoyancy/Archimedes' principle;viscosity","laminar flow;turbulence/turbulent flow","continuity equation","Venturi effect/Venturi","Coanda effect/Coanda"],
+["Circuit Lab","BC","Name a circuit component","battery;wire;light bulb/bulb/lamp","outlet","resistor;switch","capacitor;LED/light emitting diode;fuse","diode;inductor;transistor;potentiometer","op amp/operational amplifier;relay;transformer","thermistor;photoresistor/LDR","Zener diode/Zener","MOSFET;varistor","memristor"],
+["Circuit Lab","BC","Name a law, unit, or quantity in electricity","voltage/volt/volts","electricity","current;ampere/amp/amps;power/watt;resistance;ohm/ohms","Ohm's law","Kirchhoff's laws/Kirchhoff/KVL/KCL;capacitance/farad;charge/coulomb","inductance/henry;time constant/RC time constant","Thevenin's theorem/Thevenin;conductance/siemens","Norton's theorem/Norton;impedance","superposition/superposition theorem","permittivity"],
+["Thermodynamics","BC","Name a thermodynamics term or law","heat;temperature","hot;cold","conduction;convection;radiation","insulation/insulator;specific heat/heat capacity","entropy;first law of thermodynamics/first law;latent heat;thermal equilibrium","enthalpy;second law of thermodynamics/second law;zeroth law","Carnot cycle/Carnot;adiabatic","isothermal;Stefan-Boltzmann law/Stefan Boltzmann","isochoric;isobaric","Joule-Thomson effect/Joule Thomson"],
+["Thermodynamics","BC","Name a temperature scale or a unit of heat","Fahrenheit;Celsius","degrees","Kelvin;calorie","joule;BTU/British thermal unit","Rankine","kilocalorie/kcal","R-value/R value","therm","Réaumur/Reaumur","Delisle;Rømer/Romer"],
+["Crime Busters","B","Name a type of physical evidence a crime lab might analyze","fingerprints/fingerprint","weapon","hair;DNA;powders/powder","fibers/fiber;chromatography/paper chromatography;soil","polymers/plastics;tire tracks/tire treads;shoe prints/shoeprint/footprint;metals","liquids;glass;blood spatter/spatter","bite marks","tool marks","ballistics/bullet striations","pollen/palynology"],
+["Crime Busters","B","Name a white powder or solid that could show up as an unknown","salt/sodium chloride;sugar/sucrose;flour","","baking soda/sodium bicarbonate;cornstarch","baking powder;calcium carbonate/chalk","Alka-Seltzer/alka seltzer;gelatin","plaster of Paris/calcium sulfate;yeast","sand;vitamin C/ascorbic acid","sodium acetate;ammonium chloride","boric acid;magnesium sulfate/Epsom salt","lithium chloride"],
+["Food Science","B","Name a nutrient or biomolecule found in food","sugar;protein;fat","water;calories","carbohydrate/carbs;vitamin/vitamins","fiber;starch;mineral/minerals;lipid","glucose;amino acid;fructose;lactose","saturated fat;cellulose;sucrose","casein;gluten;pectin","amylose;amylopectin","triglyceride","oligosaccharide/raffinose"],
+["Food Science","B","Name a chemical test, reagent, or tool used to analyze food","thermometer;scale/balance","","iodine/iodine test","Benedict's solution/Benedict's/Benedict;pH paper/litmus/pH strip","Biuret;brown paper test/grease spot test/brown bag test","calorimeter/calorimetry;Sudan III/Sudan","refractometer","hydrometer;viscometer","DCPIP","Fehling's solution/Fehling's/Fehling"],
+["Code Craze","BC","Name a programming concept","loop;variable","computer","function;if statement/conditional","array/list;string;boolean","recursion;integer;debugging/bug","dictionary/hash map/hash table;class/object","binary search;stack;queue","Big O/time complexity","memoization/dynamic programming","closure;tail recursion"],
+["Protein Modeling","BC","Name an amino acid","glycine","","alanine;tryptophan;lysine","cysteine;proline;leucine;glutamate/glutamic acid","serine;valine;arginine;histidine;phenylalanine","methionine;tyrosine;aspartate/aspartic acid;threonine","isoleucine;asparagine;glutamine","selenocysteine","pyrrolysine","hydroxyproline"],
+["Protein Modeling","BC","Name a protein structure term","alpha helix/helix","folding","beta sheet/pleated sheet/beta pleated sheet;primary structure","secondary structure;tertiary structure;quaternary structure;peptide bond","disulfide bond/disulfide bridge;hydrogen bond;active site","N-terminus/N terminus/amino terminus;C-terminus/C terminus/carboxyl terminus;side chain/R group","motif;domain;backbone","zinc finger;beta turn/turn","Ramachandran plot","Rossmann fold"],
+["Electric Vehicle","C","Name a component of an Electric Vehicle device","wheels/wheel;battery;motor","electricity","axle;chassis/frame;switch","brake/brakes;gears/gear/gearbox;wire/wires","wingnut/wing nut;threaded rod/threaded axle;bearings/bearing","encoder;microcontroller/Arduino","motor driver/H-bridge/H bridge","LiPo/lithium polymer battery/lithium polymer","limit switch/microswitch","PID controller/PID"],
+["Mission Possible","C","Name a simple machine or energy transfer in a Rube Goldberg-style device","lever;ramp/inclined plane;pulley","string","wheel and axle;dominoes/domino;marble","wedge;screw;mousetrap","electromagnet/magnet;pendulum;spring","gear/gears;solenoid","chemical reaction;thermistor","bimetallic strip","Archimedes screw/Archimedes' screw;reed switch","Peltier/Peltier module/thermoelectric"],
+["Wright Stuff","C","Name a part of a rubber-powered model airplane","wing;propeller/prop","","rubber band/rubber motor/rubber;tail","fuselage/motor stick;rudder/fin/vertical stabilizer","horizontal stabilizer/stabilizer;tail boom;wing posts/wing post","Mylar/covering/film;dihedral;ribs/rib","spar;thrust bearing","O-ring/O ring;rear hook","tip plate/winglet","thrust line/down thrust/left thrust"],
+["Astronomy","C","Name a type of star, stellar remnant, or deep-sky object","black hole","sun;star","red giant;white dwarf;supernova","neutron star;nebula;red dwarf","pulsar;brown dwarf;supergiant/red supergiant;planetary nebula","magnetar;Cepheid/Cepheid variable;quasar","Wolf-Rayet star/Wolf Rayet;T Tauri star/T Tauri","RR Lyrae;blue straggler","Herbig-Haro object/Herbig Haro;luminous blue variable/LBV","Thorne-Żytkow object/Thorne Zytkow"],
+["Astronomy","C","Name a law, diagram, or measurement term in astronomy","light year/light-year","telescope","parsec;astronomical unit/AU","Kepler's laws/Kepler;redshift;HR diagram/Hertzsprung-Russell diagram/Hertzsprung Russell","parallax;magnitude/apparent magnitude/absolute magnitude;luminosity","Wien's law/Wien;Hubble's law/Hubble constant","distance modulus;Stefan-Boltzmann law/Stefan Boltzmann","Chandrasekhar limit;Roche limit","Tully-Fisher relation/Tully Fisher","Eddington limit/Eddington luminosity"],
+["Engineering CAD","C","Name a CAD operation or feature","sketch","drawing","extrude;dimension","revolve;fillet;hole/cut","chamfer;loft;sweep;mirror","pattern/linear pattern/circular pattern;shell;constraint","assembly/mate;draft","spline;boolean","section view;orthographic projection","GD&T/geometric dimensioning and tolerancing;NURBS"],
+["Chemistry Lab","C","Name a gas law or gas concept","pressure;Boyle's law/Boyle","air","Charles's law/Charles' law/Charles;ideal gas law/PV=nRT","Avogadro's law/Avogadro;Dalton's law/partial pressure;Gay-Lussac's law/Gay Lussac","combined gas law;molar volume;STP","Graham's law/effusion;kinetic molecular theory/KMT","van der Waals equation/van der Waals;root mean square speed/RMS speed","compressibility factor","mean free path;Maxwell-Boltzmann distribution/Maxwell Boltzmann","virial equation/virial;fugacity"],
+["Chemistry Lab","C","Name a chemical kinetics term","catalyst","speed","reaction rate/rate;activation energy","rate law;concentration;enzyme","half-life/half life;rate constant;reaction order/order;first order","Arrhenius equation/Arrhenius;transition state/activated complex;collision theory","reaction mechanism/mechanism;intermediate;rate-determining step/rate determining step/rate limiting step","zero order;integrated rate law","molecularity;steady state approximation/steady state","Eyring equation/Eyring;Michaelis-Menten/Michaelis Menten"],
+["Forensics","C","Name a technique or type of evidence in forensic science","fingerprints/fingerprint;DNA","weapon","hair;fibers/fiber;blood","chromatography;blood spatter/spatter;glass","mass spectrometry/mass spec;blood typing;polymers/plastics","entomology;flame test;density","refractive index;PCR;gel electrophoresis/electrophoresis","luminol;ninhydrin","minutiae;Kastle-Meyer test/Kastle Meyer","Becke line"],
+["Forensics","C","Name a fingerprint pattern or a hair or ridge feature","loop;whorl","swirl","arch","tented arch","cuticle;cortex;medulla","ulnar loop;radial loop","delta;core","bifurcation;ridge ending","central pocket loop/central pocket whorl;double loop","accidental whorl/accidental"],
+["Scrambler","B","Name a quantity you would measure or calculate for a Scrambler run","distance;time","","speed/velocity;mass","acceleration;potential energy/gravitational potential energy","kinetic energy;friction","momentum;stopping distance/braking distance","rolling resistance","moment of inertia/rotational inertia","coefficient of friction","impulse"],
+["Experimental Design","BC","Name a type of graph, statistic, or error used in data analysis","bar graph;mean/average","chart","line graph;median;mode","range;scatter plot;pie chart","outlier;histogram;human error","standard deviation;systematic error;random error","percent error;box plot/box and whisker plot","variance;r-squared/r squared/coefficient of determination","t-test/t test;standard error","chi-square/chi square;ANOVA"],
+["Ping Pong Parachute","BC","Name a material you might use to build a parachute or bottle rocket","plastic bag;string","","tape;trash bag/garbage bag","nylon;fishing line;cardboard","dental floss;tissue paper;duct tape","Mylar;ripstop nylon/ripstop;thread","dry cleaning bag/dry cleaner bag;Kevlar thread/Kevlar","fishing swivel/swivel","silk","Tyvek"],
+["Code Craze","BC","Name a programming language","Python;Java","HTML","JavaScript;Scratch","C;C++/cpp/c plus plus;C#/c sharp/csharp;Swift;Ruby","Rust;Go/Golang;Kotlin;PHP","TypeScript;R;MATLAB;SQL","Haskell;Lua;Perl","Fortran;COBOL;Lisp","Prolog;Erlang","APL;Malbolge"],
+["Electric Vehicle","C","Name a quantity or concept in electric motors and vehicle motion","speed/velocity;voltage","","current;distance;time","acceleration;torque;friction","RPM/revolutions per minute;gear ratio;power","wheel circumference/circumference;traction;duty cycle/PWM/pulse width modulation","back EMF/back-EMF;stall current","Kv rating/Kv;internal resistance","cogging torque/cogging","field weakening"],
+["Mission Possible","C","Name a form of energy","electrical/electricity/electric;thermal/heat","food","kinetic;potential;light/radiant;sound","chemical;mechanical;nuclear","gravitational/gravitational potential;elastic/elastic potential","magnetic;electromagnetic","rotational/rotational kinetic","latent heat/latent","rest energy/mass energy","zero-point energy/zero point"],
+["Wright Stuff","C","Name a material or tool used to build a Wright Stuff plane","balsa/balsa wood;glue","","rubber/rubber band;tape","Mylar;razor blade/razor;sandpaper","carbon fiber;winder/rubber winder;CA glue/cyanoacrylate/super glue","torque meter;building jig/jig;tissue paper/tissue","rubber lube/lubricant;boron/boron filament","gram scale/digital scale/scale;Ambroid","Kevlar thread/Kevlar;OS film/ultrafilm","stooge/winding stooge"],
+["Engineering CAD","C","Name a CAD program or 3D file format","STL;AutoCAD","PDF","Tinkercad;SolidWorks;Fusion 360/Fusion","Onshape;Blender;OBJ;Inventor","STEP/STP;SketchUp;FreeCAD","CATIA;Creo;DXF;DWG","IGES;OpenSCAD;Rhino/Rhinoceros","Siemens NX/NX;3MF","Parasolid;Solid Edge","ACIS/SAT;BRL-CAD"]
+];
+const DBG=["#29adff","#2299e6","#1b83c9","#166da8","#125988","#0e4568","#0a334d","#072235","#04131f","#01070d","#000"];
+const CAT=[["Life science","#00e436",["Anatomy & Physiology","Disease Detectives","Heredity","Botany","Water Quality"]],["Earth & space","#29adff",["Dynamic Planet","Meteorology","Remote Sensing","Rocks and Minerals","Solar System","Astronomy"]],["Physical & chem","#ffa300",["Hovercraft","Circuit Lab","Thermodynamics","Crime Busters","Food Science","Chemistry Lab","Forensics","Protein Modeling"]],["Engineering","#ff77a8",["Boomilever","Elastic Launch Glider","Roller Coaster","Scrambler","Electric Vehicle","Mission Possible","Wright Stuff"]],["Inquiry","#ffec27",["Codebusters","Experimental Design","Ping Pong Parachute","Write It Do It","Engineering CAD","Code Craze"]]];
+const C=["🦠","🐡","🐠","🐢","🦑","🦐","🦈","🐋","🐙","🐉","👾"];
+const SPC={"K": "#0b0b14", "W": "#ffffff", "k": "#000000", "B": "#29adff", "b": "#1877bd", "N": "#125c96", "G": "#00e436", "g": "#008751", "L": "#a8f0b0", "Y": "#ffec27", "y": "#ffa300", "O": "#ff7a3c", "R": "#ff004d", "r": "#ab1d3c", "P": "#ff77a8", "p": "#c2477a", "V": "#a56bff", "v": "#5b3aa8", "S": "#c2c3c7", "s": "#83769c", "d": "#5f574f", "C": "#fff1e8", "M": "#ff3df2", "D": "#062b17", "E": "#39ff88", "e": "#149650", "F": "#fff078"},SPRS={"🐟": ["........................", "........................", "...........K............", "..........KbK...........", ".........KbbbK..........", ".........KbbbK..........", "........KbbbbbK.......K.", "......KKBBBBBbbK.....KbK", "....KKBBBBBBBBBKK...KbbK", "...KBBBBBBBBBBBBBKKKbbbK", "...KBWWWBBBBBBBBBKbbbbbK", "..KBBkWWBBBBBBBBBBbbbbbK", "..KBBkWWBBBBBNBBBBbbbbbK", "..KBBBBBBNNNNNBBBBbbbbbK", "..KNNBBBBBNNNBBBBKbbbbbK", "...KbbbbbbbNNbbbbKKKbbbK", "....KKbbbbbbNbbKK...KbbK", "......KKbbbbbKK......KbK", "........KKKKK.........K.", "........................", "........................", "........................", "........................", "........................"], "🦠": ["........................", "...K.................K..", "..KLK...............KLK.", "...KGK.............KGK..", "....KGK...........KGK...", ".....KGK.........KGK....", ".....KGK..KKKKK..KGK....", "......KGKKLLLLLKKGK.....", ".......KGLLLLLLLGK......", ".......KLLLGGGLLLK......", "......KLLLGGGGGLLLK.....", "......KLLGkGGGkGLLK.....", "......KLLGGGGGGGLLK.....", "......KLLGGgGgGGLLK.....", "......KLLLGGgGGLLLK.....", ".......KLLLGGGLLLK......", "......KGKLLLLLLLKGK.....", ".....KGK.KLLLLLK.KGK....", ".....KGK..KKGKK..KGK....", "....KGK....KGK....KGK...", "...KGK.....KGK.....KGK..", "....K......KGK......K...", "............K...........", "........................"], "🐡": ["........................", "............KK..........", ".......KK..KyyK..KK.....", "......KyyKKKyyK.KyyK....", "......KyyYYYYYYKKyyK....", ".......KYYYYYYYYKKK.....", "...KK.KYYYYYYYYYYK..KK..", "..KyyKYYYYYYYYYYYYKKyyKK", "..KyyYWWWWYYyYYYYYYKyyKy", "...KKYWWWWYYYYYYYYYKKyyy", "...KYYkkWWYYYYYyYYYYyyyy", "...KYYkkWWYYYYYYYYYYyyyy", "...KYYYYYYYYYyYYYYYYyyyy", "..KOOOYYYYYYYYYYyYYYyyyy", "..KOOOYYYYYYYYYYYYYYyyyy", "...KKCCCCCCCCCCCCCCKKyyy", "..KyyCCCCCCCCCCCCCCKKKKy", "..KyyKCCCCCCCCCCCCKKyyKK", "...KK.KCCCCCCCCCCK.KyyK.", "......KKCCCCCCCCK...KK..", ".....KyyKCCCCCCKKK......", ".....KyyKKKKKKKKyyK.....", "......KK..KyyK.KyyK.....", "..........KyyK..KK......"], "🐠": [".............K..........", "............KNK.........", "...........KYNK.........", ".........KKYYNNK........", "........KNYYYNNK........", "......KKNNYYYNNYK.....K.", ".....KYYNNYYYNNYK....KBK", "....KYYYNNYYYNNYYK..KBBK", "...KYYYYNNYYYNNYYK.KWBBK", "...KYYYYNNYYYNNYYKKWWBBK", "..KYWWWYNNYYYNNYYYBWWBBK", "..KYkWWYNNYYYNNYYYBWWBBK", "..KYkWWYNNYYYNNYYYBWWBBK", "..KYYYYYNNYYYNNYYYBWWBBK", "..KYYYYYNNYYYNNYYYBWWBBK", "...KYYYYNNYYYNNYYKKWWBBK", "...KYYYYNNYYYNNYYK.KWBBK", "....KYYYNNYYYNNYK...KBBK", ".....KYYNNYYYNNYK....KBK", "......KKNNYYYNNK......K.", "........KKYYYNNK........", "..........KYYNNK........", "...........KYNK.........", "............KNK........."], "🐢": ["........................", ".....K..................", "....KGKK................", ".....KGGK...............", ".....KGGGKKKKKKK........", "......KGGGggggggKK......", ".......KgggggGggggK.....", "..KKKKKggGgggGgggggK....", ".KGGGGgggGgggGgggGggK...", "KGWGGggggGgggGgggGgggK..", "GGkGGggggGgggGgggGgggKK.", "GGGGGgGGGGGGGGGGGGGGgGGK", "GGGGGggggGgggGgggGgggKK.", "KGGGGggggGgggGgggGgggK..", ".KGGGGgggGgggGgggGggGK..", "..KKKKKggGgggGgggggGGGK.", "......KGgggggGggggGGGGK.", ".....KGGGGggggggKKKGGGK.", ".....KGGGGKKKKKK...KGGK.", "....KGGGKK..........KGGK", "...KGGKK.............KGK", "..KGKK................K.", "...K....................", "........................"], "🦑": ["........................", "........................", ".......................K", "......................Kp", ".....................Kpp", ".K...........KKKKK..Kppp", "KpKK..KKKKKKKPPPPPKKpppp", ".KppKKPPPPpPPPPPPPPPpppK", "..KKpPPPPPpPPPPPPPPPPPpK", "KKKKKWWWPPpPPCPPPPCPPPpK", "ppppPkWWPPpPPPPPPPPPPPPK", "KKKKPkWWPPpPPPPPPPPPPPPK", ".KKpPPPPPPpPPPPPCPPPPPPK", "KppKpPPPPPpPPPCPPPPPPPpK", ".KKpKPPPPPpPPPPPPPPPPPpK", "KppKKpPPPPpPPPPPPPPPpppK", "pKKKpKKKKKKKKPPPPPKKpppp", "K..KpK.......KKKKK..Kppp", "..KpK................Kpp", "...K..................Kp", ".......................K", "........................", "........................", "........................"], "🦐": ["........................", "........................", "K.......................", "RK......................", "KRK.....................", ".KRK...................K", "KKRK....KKKKKKK.......KR", "RKKRK.KKROOROORKK....KRR", "KRRKRKyyyyyyyyyyOK.KKRRK", ".KKRRWWOROOROOROOOKRRRRK", "...KOkWOROOROOROOOORRRK.", "...KOOOOROOROOROOOORRRK.", "...KOOOOROOROOROOOORRRK.", "....KOOOROOROOROOOKRRRRK", ".....KOOROOROOROOK.KKRRK", "......KyOOOROOOKK....KRR", "......KyKKyKKyK.......KR", ".....KyKKyKKyK.........K", ".....KyKKyKKyK..........", "......K..K..K...........", "........................", "........................", "........................", "........................"], "🦈": ["........................", ".............K..........", "............KsK.........", "............KsK.........", "...........KsssK.......K", "...........KsssK......KS", "..........KsssssK.....KS", "..........KsssssK....KSS", "......KKKKsssssSsK...KSS", ".....KSSSSSSSSSSSSK.KSSK", "....KSSSSsSsSSSSSSSKKSSK", "..KKSkSSSsSsSSSSSSSSSSSK", ".KSSSSSSSsSsSSSSSSSSSSSK", "KSSSSSSSSsSsSSSSSSWSSSSK", ".KRRRRRWWWWWWWWWWWKKSSSK", "..KWWWWWWWWWWWWWSK..KSSK", "...KKKWWWWWWWWWKK...KSSS", "......KKKKssssK......KSS", "..........KsssK.......KS", "..........KsssK........K", "...........KsK..........", "...........KsK..........", "............K...........", "........................"], "🐋": [".....K.....K............", "....KBKK.KKBK...........", ".....KKBKBKK............", ".....KBKBKBK............", "......KKBKK.............", ".......KBK..............", ".......KKKKKKK.........K", ".....KKbbbbbbbKK......Kb", "...KKbbbbbbbbbbbKK...Kbb", "..KbbbbbbbbbbbbbbbK.KbbK", ".KbbbbbbbbbbbbbbbbbKbbbK", ".KbbWWbbbbbbbbbbbbbbbbbK", "KbbbkWbbbbbbbbbbbbbbbbK.", "KbbbbbbbbbbbbbbbbbbbbbK.", "KbbbbbbbbbbbbbbbbbbbbbK.", "KNNNNNNNbbbbbbbbbbbbbbbK", ".KCCCCCCCCCCCCCCCCCKbbbK", ".KCCCCSCCSCCSCCCCCCKKbbK", "..KCCCSCCSCCSCCCCCK..Kbb", "...KKCSCCSCCSCCCKK....Kb", ".....KKCCCCCCCKK.......K", ".......KKKKKKK..........", "........................", "........................"], "🐙": [".........KKKKKK.........", "........KRRRRRRK........", ".......KRRRRrRRRK.......", "......KRrRRRRRRRRK......", ".....KRRRRRRRRRrRRK.....", "....KRRRRRrRRRRRRRRK....", "....KRKRRRRRRRRRRKRK....", "....KRRKKRRRRRRKKRRK....", "....KRRYYKKRRKKYYRRK....", "....KRRYkYRRRRYkYRRK....", "....KKRYkYRRRRYkYRKKK...", "...KRRKRRRRRRRRRRRKRRK..", "...KRRKRRRRRRRRRRRKRRK..", "...KRKKRKRRRRRRKKRKKRK..", "..KRRKRRKRRKKKRRKRRKRRK.", "..KRRKRRKRRKKRRRRRRRRRK.", "..KRPRRPRRPRKPRKPRKPRK..", "...KRRKRRKRRRRRRRRRRRK..", "...KRRRRRRRRRRKKRKKRK...", "...KRRKRRKRRRRRRRRRRRK..", "..KRPKRPKRPKKPRKPRKPRK..", ".KRRRRRRRRRK.KRRKRRKRRK.", "..KRKKRKKRK..KRRRRRRRRRK", "...K..K..K....KRKKRKKRK."], "🐉": ["...KyK.KyK..............", "...KyKKyK...............", "...KyKKyK..K............", "..KKyYyKK.KOK...........", ".KYYYYYYYKKYYKK.........", "KYYRRYYYYYYYYYOK........", "KYYkRYYYFFFFYYYYK.......", "KOOYYYYYYYYYFYYYYK......", "KyYYYYYYYYKYYFYYOYK.....", "KyYyYYYYYK.KKYFYYYK.....", "yKKyYYYKK...KFYYYK......", "yKyKKKK....KYFYOYK......", "KKyK...KKKKOFYYYK......K", "..K...KOYYYYFYYYK.....KO", ".......KYYYYYYYK.....KOO", "......KYYYYYKKK.....KOOO", "......KYYYYK.......KOOOO", ".....KOKYYYK......KKYOOO", "......KKYYYYKK..KKYYYOOO", ".......KYYYYYYKKYYYYYYOO", "........KYYYYYYYYYYYYYOO", "........KYOYYYYYYYOYKKKO", ".........KKKYYOYYYKK..KO", "............KKKYKK.....K"], "🌊": ["........................", "........................", "........................", "........................", "...........K............", ".........KKWKKKKKKK.....", ".......KKWWWWWWWWWWK....", "....KKKWWWBBBBBBBWWWK...", "...KWWWWBBBBBBBBBBWWWK..", "..KWWWBBBBBBBBBBBBBWWWK.", "..KWWBBBBBBBBBBBBBBBWWWK", ".KWWWBBBBbBBBBBBBBBBBWWK", "KWWWBBBBbbbBBBKKKKKBBWWK", "KWWBBBBbbbbbbK..KWKWBBWW", "WWWBBBbbbbbbbK...K.KKBWW", "KWBBBbbbbbbbbK......KKWW", "KBBBBbbbbbbbbK.....KWKKK", "KBBBBBbbbbbbbK......KKWK", "KBBBBBbbbbbbbbK.......K.", "KBBBBBbbbbbbbbbK........", "KBBBBBBbbbbbbbbbKKKKKKKK", "KNNNNNNNNNNNNNNNNNNNNNNN", "KNNNNNNNNNNNNNNNNNNNNNNN", ".KKKKKKKKKKKKKKKKKKKKKKK"], "👾": ["........................", "FFFEEE..E..E..E.........", "FFF...E.E..E..E.........", "FFF....EEE.EE.EE........", ".......EEEEEEEEE........", ".......WWEEEEEEEE.......", "......MMMWDDDDEE.......E", ".....WMKMWWDDDDDE.....EE", "....EWMMMWWDDDDDDE...EE.", "...EDDWWWWDDDDMMDDE.EeE.", "..EDDDDWWDDDDDDDDDDEeeE.", ".EEEEEEEEEEEDDDDDDDEeE..", ".KWKKWKKWKKKDDDDMDDEeE..", ".KWKKWKKWKKKDDDDDDDEeE..", ".KKWKKWKKWKDDMDDDDDEeeE.", ".KKWKKWKKWKDDDDDDeE.EeE.", ".EKKKKKDDEEDDDDDeE...EE.", "..EK.EEEEDDDDDeeE.....EE", "...EE.EEeeeeeeEE.......E", "........EEEEEEE.........", "...........EEE..........", "...........EEE..........", "............E...........", "........................"]};
+const pc={},pc2={},LEGS="🐙🦠",HEAD="🦑";
+function drawC(ch,f){const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");SPRS[ch].forEach((r,j)=>[...r].forEach((v,i)=>{if(v==".")return;let dx=0,dy=0;if(f){if(ch=="🌊"){if(j<=12)dx=1}else if(LEGS.includes(ch)){if(j>=14)dx=1}else if(HEAD.includes(ch)){if(i<=6)dy=1}else if(i>=17)dy=1}x.fillStyle=SPC[v];x.fillRect(i+dx,j+dy,1,1)}));return c}
+function draw(ch,f){return drawC(ch,f).toDataURL()}
+function pix(ch,sz){if(!SPRS[ch])return ch;if(!pc[ch]){try{pc[ch]=draw(ch,0);pc2[ch]=draw(ch,1)}catch(e){return ch}}return `<img class="px an" alt="" src="${pc[ch]}" data-a="${pc[ch]}" data-b="${pc2[ch]}" style="width:${sz}px;height:${sz}px">`}
+let fr=0;if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))setInterval(()=>{fr^=1;document.querySelectorAll("img.an").forEach(e=>{e.src=fr?e.dataset.b:e.dataset.a})},320);
+const ZN=[[200,"Twilight zone"],[1000,"Midnight zone"],[4000,"Abyssal zone"],[6000,"Hadal zone"],[7000,"Below the trench floor"]];let scr=null;
+function zones(pts){const a=(score-pts)*10,b=score*10;ZN.filter(z=>a<z[0]&&z[0]<=b).slice(-3).forEach((z,i)=>{const e=document.createElement("div");e.className="zone";e.textContent="▼ "+z[1]+" ▼";e.style.animationDelay=(.25+i*.45)+"s";$("sea").appendChild(e);setTimeout(()=>e.remove(),2600)})}
+function rays(ti){const r=$("rays");r.className="";if(ti>=5){r.style.setProperty("--rc",T[ti][2]);void r.offsetWidth;r.className="on"}}
+
+const CN=["plankton","pufferfish","tropical fish","sea turtle","squid","shrimp","shark","whale","kraken","sea dragon","glitched abyss monster"];let cur="🐟";
+const $=id=>document.getElementById(id), N=7, SEC=25;
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]s\b/g,"").replace(/^the\s+/,"").replace(/[^a-z0-9=]/g,"");
+const sing=s=>s.length>4&&s.endsWith("s")?s.slice(0,-1):s;
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>4)return 9;let pp=null,p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(pp&&i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[n]}
+const sound=s=>{s=s.replace(/ph/g,"f").replace(/gh/g,"g").replace(/ck|q|c(?=[eiy])/g,m=>m[0]=="c"&&m.length==1?"s":"k").replace(/c/g,"k").replace(/z/g,"s").replace(/y/g,"i");return (s[0]+s.slice(1).replace(/[aeiouh]/g,"")).replace(/(.)\1+/g,"$1")};
+const thr=n=>n<4?0:n<6?1:n<9?2:n<13?3:4;
+const P=D.map(r=>{const tiers=r.slice(3).map(t=>t?t.split(";").map(a=>a.split("/")):[]);return{ev:r[0],div:r[1],q:r[2],tiers}});
+const X={"Name an organ or structure of the digestive system":"ligament of Treitz/suspensory muscle of the duodenum","Name a cell or molecule of the immune system":"defensin/defensins","Name a structure of the respiratory system":"club cell/Clara cell","Name a study design or measure of association used in epidemiology":"number needed to treat/NNT","Name a term from Mendelian genetics":"expressivity","Name a part of a plant or flower":"elaiosome","Name a plant hormone or plant pigment":"systemin","Name a mineral":"ulexite","Name a rock":"lamprophyre","Name a moon in our solar system":"Styx;Kerberos","Name a dwarf planet, asteroid, or comet":"Oumuamua","Name a cipher":"Trifid;Bifid","Name a circuit component":"gyrator","Name a law, unit, or quantity in electricity":"Tellegen's theorem/Tellegen","Name a thermodynamics term or law":"Onsager reciprocal relations/Onsager","Name a temperature scale or a unit of heat":"Leiden scale/Leiden;Wedgwood scale/Wedgwood","Name an amino acid":"citrulline;ornithine","Name a protein structure term":"TIM barrel","Name a type of star, stellar remnant, or deep-sky object":"quark star/strange star","Name a law, diagram, or measurement term in astronomy":"Tolman-Oppenheimer-Volkoff limit/TOV limit","Name a gas law or gas concept":"Amagat's law/Amagat","Name a chemical kinetics term":"Lindemann mechanism/Lindemann","Name a programming language":"Whitespace;INTERCAL","Name a programming concept":"monad","Name a CAD program or 3D file format":"Sketchpad","Name a form of energy":"dark energy","Name a type of severe storm or severe weather":"medicane","Name a satellite, sensor, or instrument used in remote sensing":"TIROS/TIROS-1","Name a part of the electromagnetic spectrum or a remote sensing term":"bidirectional reflectance distribution function/BRDF","Name a feature formed by or found along a river":"crevasse splay","Name a term from groundwater or lake science":"hyporheic zone/hyporheic","Name an aerodynamics term":"Kutta condition/Kutta-Joukowski theorem/Kutta Joukowski"};
+P.forEach(p=>p.tiers.push(X[p.q]?X[p.q].split(";").map(a=>a.split("/")):[]));
+function variants(p){p.base=p;const out=[p],mk=(sfx,keep)=>{const tiers=p.tiers.map(t=>t.map(al=>al.filter(keep)).filter(al=>al.length));if(tiers.slice(0,10).reduce((n,t)=>n+t.length,0)>=3&&tiers.slice(0,10).filter(t=>t.length).length>=2)out.push({ev:p.ev,div:p.div,q:p.q+" — "+sfx,tiers,base:p})};
+  const letters=new Set();p.tiers.slice(0,10).forEach(t=>t.forEach(al=>al.forEach(x=>{const c=norm(x)[0];if(c>="a"&&c<="z")letters.add(c)})));
+  [...letters].sort().forEach(c=>mk("starting with “"+c.toUpperCase()+"”",x=>norm(x)[0]==c));
+  mk("two or more words",x=>/[a-z0-9][ -][a-z0-9]/i.test(x.trim()));
+  mk("6 letters or fewer",x=>!/[ -]/.test(x.trim())&&norm(x).length<=6&&norm(x).length>=3);
+  mk("10 letters or more",x=>norm(x).length>=10);return out}
+const ALL=P.flatMap(variants);
+function found(){try{return localStorage.getItem("sdd-secret")=="1"}catch(e){return false}}
+const events=[...new Set(P.map(p=>p.ev))], evDiv={};P.forEach(p=>evDiv[p.ev]=p.div);
+let div="BC", sel=new Set(events), dive=[], idx=0, score=0, log=[], infHits=0, tick=null, left=0;
+
+let AC=null,snd=true,col=Array(11).fill(0),hints=1,isDaily=false,pend=[],mt=null,skipFn=null;
+try{snd=localStorage.getItem("sdd-snd")!="0";const c=JSON.parse(localStorage.getItem("sdd-col")||"[]");c.forEach((v,i)=>{if(i<11)col[i]=+v||0})}catch(e){}
+function beep(f,d,t,type,v){if(!snd||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(t||0);v=v||.05;o.type=type||"square";o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.setValueAtTime(v,s+d*.7);g.gain.linearRampToValueAtTime(0,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+const SC=[0,4,7,12,16,19,24,28,31,36,40,43,48,52];
+const sfx={dive(){for(let i=0;i<14;i++)beep(620-36*i,.09,i*.13,"triangle",.06)},land(){beep(80,.22,0,"sawtooth",.07)},tier(ti){for(let i=0;i<3+ti;i++)beep(262*Math.pow(2,SC[i]/12),.1,i*.075)},miss(){beep(150,.2,0,"sawtooth");beep(105,.3,.15,"sawtooth")},tick(){beep(880,.04)}};
+function muteLbl(){$("mute").textContent="Sound: "+(snd?"on":"off")}
+$("mute").onclick=()=>{snd=!snd;try{localStorage.setItem("sdd-snd",snd?"1":"0")}catch(e){}muteLbl();if(snd){audio();beep(660,.08)}};
+function audio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state=="suspended")AC.resume().catch(()=>{})}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function dailyPick(){let s=0;for(const c of today())s=(s*31+c.charCodeAt(0))>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const a=P.slice();for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,N)}
+function drawLadder(){$("ladder").innerHTML=T.map((t,i)=>i==10&&!found()?`<div class="sec"><span>? ? ?</span><span>you weren't meant to find this</span></div>`:`<div class="${i==9?"inf":i==10?"sec":""}" style="--t:${t[2]};--d:${DBG[i]}"><span>${pix(C[i],30)} ${i==9?"∞ ":""}${t[0]}</span><span>${t[1]} pts · ${(t[1]*10).toLocaleString()} m${col[i]?" · caught ×"+col[i]:""}</span></div>`).join("")}
+function drawChips(){
+  const ok=e=>div=="BC"||evDiv[e].includes(div);
+  $("chips").innerHTML=CAT.map(c=>{const ev=c[2].filter(e=>events.includes(e)&&ok(e));return ev.length?`<div class="grp"><span class="cat" style="--c:${c[1]}">${c[0]}</span>${ev.map(e=>`<button data-e="${e}" class="${sel.has(e)?"on":""}">${e}</button>`).join("")}</div>`:""}).join("");
+  const n=pool().length;$("count").textContent=`${n} questions in the pool for your picks · ${Math.min(N,n)} random ones each dive, only from the events you chose`;$("start").disabled=!n;
+}
+const pool=()=>ALL.filter(p=>sel.has(p.ev)&&(div=="BC"||p.div.includes(div)));
+$("divs").onclick=e=>{const d=e.target.dataset.d;if(!d)return;div=d;[...$("divs").querySelectorAll("[data-d]")].forEach(b=>b.classList.toggle("on",b.dataset.d==d));drawChips()};
+$("chips").onclick=e=>{const v=e.target.dataset.e;if(!v)return;sel.has(v)?sel.delete(v):sel.add(v);drawChips()};
+$("all").onclick=()=>{sel=new Set(events);drawChips()};$("none").onclick=()=>{sel.clear();drawChips()};
+function best(v){try{const b=+localStorage.getItem("sdd-best")||0;if(v>b)localStorage.setItem("sdd-best",v);return Math.max(b,v||0)}catch(e){return v||0}}
+function showBest(){drawLadder();const b=best(0);$("best").textContent=b?`Your deepest dive: ${(b*10).toLocaleString()} m`:""}
+function show(id){["setup","play","end"].forEach(s=>$(s).classList.toggle("hide",s!=id))}
+const key=p=>p.ev+"|"+p.q;let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem("sdd-seen")||"[]"))}catch(e){}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function spread(c,n,used){const out=[];c=c.slice();while(out.length<n&&c.length){let bi=0,bv=1e9;c.forEach((p,i)=>{const v=used.get(p.base)||0;if(v<bv){bv=v;bi=i}});const p=c.splice(bi,1)[0];used.set(p.base,(used.get(p.base)||0)+1);out.push(p)}return out}
+function pick(){const all=pool(),n=Math.min(N,all.length),used=new Map();let out=spread(shuf(all.filter(p=>!seen.has(key(p)))),n,used);
+  if(out.length<n){all.forEach(p=>seen.delete(key(p)));out=out.concat(spread(shuf(all.filter(p=>!out.includes(p))),n-out.length,used))}
+  out.forEach(p=>seen.add(key(p)));try{localStorage.setItem("sdd-seen",JSON.stringify([...seen]))}catch(e){}return shuf(out)}
+function start(d){audio();isDaily=!!d;dive=d||pick();hints=1;$("sharetxt").textContent="";$("share").textContent="Copy result";idx=0;score=0;log=[];infHits=0;cur="🐟";$("me").className="";clearInterval(trail);$("sea").classList.remove("going");setMe(cur);show("play");seaReset();ask()}
+function seaPos(){return 8+70*Math.sqrt(Math.min(score,2000)/2000)}
+function swim(ch,top,size,dur,delay,label,col){const s=document.createElement("div");s.className="sw"+(col=="#ffd66b"?" glow":"");s.style.cssText=`top:${top}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s`;s.innerHTML=pix(ch,size*1.4);if(label){const b=document.createElement("small");b.textContent=label;b.style.background=col;s.appendChild(b)}$("sea").appendChild(s);setTimeout(()=>s.remove(),(dur+delay)*1000+200)}
+function seaReset(){[...$("sea").querySelectorAll(".sw,.bub")].forEach(e=>e.remove());for(let i=0;i<9;i++){const b=document.createElement("i");b.className="bub";b.style.cssText=`left:${5+Math.random()*90}%;animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s`;$("sea").appendChild(b)}seaMove()}
+const SEA=[[0,"#29adff"],[60,"#1f8fe0"],[150,"#1877bd"],[280,"#125c96"],[420,"#0e4573"],[560,"#0a3052"],[700,"#071f37"],[900,"#030d1a"],[1200,"#000"]];
+function seaMove(){let col=SEA[0][1];SEA.forEach(s=>{if(score>=s[0])col=s[1]});const sea=$("sea");sea.style.backgroundColor=col;sea.classList.toggle("under",score>0);sea.classList.toggle("deep",score>=560);sea.style.setProperty("--wb",Math.max(.22,1-score/900));$("mark").textContent=infHits?"∞ — no floor":score>700?"below the trench floor":score?(score*10).toLocaleString()+" m":"surface"}
+let trail=null;
+function mePos(){const a=$("me").getBoundingClientRect(),b=$("sea").getBoundingClientRect();return[a.left-b.left+a.width/2,a.top-b.top+a.height/2]}
+function seaLand(){clearInterval(trail);const s=$("sea");s.classList.remove("going","thud");void s.offsetWidth;s.classList.add("thud");$("me").classList.remove("diving")}
+function burst(col){const f=$("flash");f.style.background=col;f.classList.remove("on");void f.offsetWidth;f.classList.add("on");const[x,y]=mePos();const rg=document.createElement("i");rg.className="ring";rg.style.cssText=`left:${x}px;top:${y}px;border-color:${col}`;$("sea").appendChild(rg);setTimeout(()=>rg.remove(),800);
+  for(let i=0;i<24;i++){const a=i/24*6.283,r=70+Math.random()*90,s=document.createElement("i");s.className="sp";s.style.cssText=`left:${x}px;top:${y}px;background:${i%2?col:"#fff"};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;$("sea").appendChild(s);setTimeout(()=>s.remove(),1000)}}
+function seaDive(ti,pts){zones(pts||0);const me=$("me");me.classList.add("diving");seaMove();$("mark").textContent="diving…";$("sea").classList.add("going");const y=seaPos();
+  clearInterval(trail);trail=setInterval(()=>{const[x,yy]=mePos(),b=document.createElement("i");b.className="tb";b.style.cssText=`left:${x-6+Math.random()*12}px;top:${yy-18}px`;$("sea").appendChild(b);setTimeout(()=>b.remove(),750)},70);
+  for(let i=0;i<40;i++){const s=document.createElement("i");s.className="streak"+(i%2?" s2":"");s.style.cssText=`left:${8+Math.random()*84}%;animation-delay:${Math.random()*1.4}s`;$("sea").appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function setMe(ch,sz){$("me").firstElementChild.innerHTML=pix(ch,sz||100)}
+function countDepth(a,b){let k=0;const t=setInterval(()=>{k++;if(k>=12){clearInterval(t);hud()}else $("depth").textContent=Math.round((a+(b-a)*k/12)*10).toLocaleString()+" m"},125)}
+function morph(ti,now){const me=$("me"),to=C[ti],from=cur;let k=now?8:0;clearInterval(mt);sfx.tier(ti);const step=()=>{k++;setMe(k%2?to:from,ti>=9?124:100);me.classList.toggle("evo",k<9);OC.sil=k<9;if(k>=9){clearInterval(mt);cur=to;me.classList.toggle("glow",ti==9);me.classList.toggle("glitch",ti==10);OC.glitch=ti==10;OC.scale=ti>=9?3:2;me.classList.remove("pop");void me.offsetWidth;me.classList.add("pop");burst(T[ti][2]);rays(ti);
+  $("morph").innerHTML=`${ti==10?"You weren't meant to find this…<br>":""}Your fish turned into a ${CN[ti]}!<br><b style="background:${T[ti][2]}">${ti==9?"∞ ":""}${T[ti][0]}</b>`}};if(now)step();else mt=setInterval(step,110)}
+function hud(){$("prog").innerHTML=`<span class="pips">${dive.map((_,i)=>i<log.length?`<i style="background:${log[i].m?T[log[i].m.ti][2]:"#5f574f"}"></i>`:i==idx?`<i class="now"></i>`:"<i></i>").join("")}</span>Prompt ${Math.min(idx+1,dive.length)} of ${dive.length}`;$("depth").textContent=(score*10).toLocaleString()+" m"+(infHits?" + ∞":"");document.body.style.setProperty("--bg",score>700?"#05070f":score>350?"#101a3a":"#1d2b53")}
+function ask(){const p=dive[idx];hud();$("ask").classList.remove("hide");$("res").classList.add("hide");$("ev").textContent=p.ev+" · Division "+(p.div=="BC"?"B & C":p.div);$("q").textContent=p.q;$("q").classList.remove("in");void $("q").offsetWidth;$("q").classList.add("in");rays(-1);OC.sil=false;$("ans").value="";$("msg").textContent="";$("morph").textContent="";acHide();$("hint").disabled=!hints;$("hint").textContent=hints?"Hint (1 left)":"Hint used";$("ans").focus({preventScroll:true});$("play").scrollIntoView({block:"start"});
+  left=SEC;bar();clearInterval(tick);tick=setInterval(()=>{left-=.25;bar();if(left>0&&left<=5&&left%1==0)sfx.tick();if(left<=0){const m=match(p,$("ans").value);finish(m,$("ans").value)}},250)}
+function bar(){const i=$("timer").firstElementChild;i.style.width=Math.max(0,left/SEC*100)+"%";i.style.background=left<6?"var(--red)":"var(--acc)";$("timer").classList.toggle("low",left<6&&left>0)}
+function match(p,raw){const g=norm(raw);if(!g)return null;const gs=sing(g);let bestM=null,bd=9;
+  p.tiers.forEach((t,ti)=>t.forEach(al=>al.forEach(x=>{const n=norm(x);if(n==g||sing(n)==gs){if(bd>0){bd=0;bestM={ti,name:al[0]}}return}
+    const th=Math.min(thr(n.length),thr(g.length)+1);if(th){const d=lev(g,n);if(d<=th&&d<bd){bd=d;bestM={ti,name:al[0],fix:1}}}})));
+  if(!bestM&&g.length>=5){const k=sound(g),hits=new Map();if(k.length>=4)p.tiers.forEach((t,ti)=>t.forEach(al=>al.forEach(x=>{if(sound(norm(x))==k)hits.set(al[0],ti)})));if(hits.size==1){const [name,ti]=[...hits][0];bestM={ti,name,fix:1}}}
+  return bestM}
+$("f").onsubmit=e=>{e.preventDefault();acApply();const p=dive[idx],raw=$("ans").value.trim();if(!raw)return;const m=match(p,raw);if(m)finish(m,raw);else{$("msg").textContent=`“${raw}” isn't on the list — try another before time runs out.`;$("ans").select()}};
+function finish(m,raw){clearInterval(tick);const p=dive[idx],pts=m?T[m.ti][1]:0;score+=pts;if(m){col[m.ti]++;try{localStorage.setItem("sdd-col",JSON.stringify(col))}catch(e){}}if(m&&m.ti==9)infHits++;if(m&&m.ti==10){try{localStorage.setItem("sdd-secret","1")}catch(e){}}log.push({p,m,raw,pts});if(m)$("depth").textContent="? ? ?";else hud();
+  $("ask").classList.add("hide");$("res").classList.add("hide");$("rq").textContent=p.ev+" — "+p.q;
+  $("rb").innerHTML=m?pix(C[m.ti],34)+" "+(m.ti==9?"∞ ":"")+T[m.ti][0]:"No catch";$("rb").style.background=m?T[m.ti][2]:"#56707a";
+  $("rp").textContent=m?`${m.fix?"Spelling corrected: “"+raw.trim()+"” → ":""}${m.name} · +${pts} pts`:(raw.trim()?`“${raw.trim()}” wasn't accepted.`:"Time ran out.");
+  $("rev").innerHTML=p.tiers.map((t,ti)=>t.length&&(ti<10||(m&&m.ti==10))?`<div style="border-color:${T[ti][2]}"><b>${T[ti][0]}</b> ${t.map(al=>m&&m.ti==ti&&m.name==al[0]?`<mark>${al[0]}</mark>`:al[0]).join(", ")}</div>`:"").join("");
+  $("next").textContent=idx+1<dive.length?"Next prompt":"See results";
+  const reveal=()=>{skipFn=null;$("res").classList.remove("hide");$("next").focus({preventScroll:true});$("play").scrollIntoView({block:"start"})};
+  if(m){$("morph").textContent="Diving…";seaDive(m.ti,pts);sfx.dive();clearInterval(scr);scr=setInterval(()=>{$("depth").textContent=String(Math.random()*90000+1000|0).replace(/\B(?=(\d{3})+$)/,",")+" m"},70);$("mark").textContent="tap the sea to skip";const land=()=>{$("mark").textContent="";clearInterval(scr);seaLand();sfx.land();hud();const l=$("depth");l.classList.remove("lock");void l.offsetWidth;l.classList.add("lock");seaMove();$("morph").innerHTML=`+${(pts*10).toLocaleString()} m deeper<br>Depth: ${(score*10).toLocaleString()} m${infHits?" + ∞":""}`};pend=[setTimeout(land,1900),setTimeout(()=>morph(m.ti),3100),setTimeout(reveal,4700)];skipFn=()=>{pend.forEach(clearTimeout);$("sea").querySelectorAll(".streak,.zone").forEach(e=>e.remove());land();morph(m.ti,true);reveal()}}
+  else{const me=$("me");me.classList.remove("shake");void me.offsetWidth;me.classList.add("shake");OC.bump();$("morph").textContent="No catch — your fish stays put.";sfx.miss();reveal()}}
+$("next").onclick=()=>{idx++;idx<dive.length?ask():end()};
+function end0(){show("end");best(score);$("end").querySelector("h2").textContent=isDaily?"Daily dive complete · "+today():"Dive complete";const m=score*10;$("big").textContent=m.toLocaleString()+" m"+(infHits?"  + ∞":"");
+  $("zone").textContent=infHits?`You hit One in Infinity ${infHits} time${infHits>1?"s":""}. There is no floor down here.`:m>7000?"You broke through the 7,000 m trench floor into the deep beyond.":m>=4000?"Deep-cut territory. The trench floor is at 7,000 m.":"Still in the shallows — go for rarer answers to sink deeper.";
+  $("sum").innerHTML=log.map(l=>`<div><span>${l.p.ev}: ${l.m?l.m.name:"—"}</span><span style="color:${l.m?T[l.m.ti][2]:"#8fb3c0"}">${l.m?T[l.m.ti][0]+" +"+l.pts:"No catch"}</span></div>`).join("");
+  $("rar").innerHTML=T.map((t,i)=>{const n=log.filter(l=>l.m&&l.m.ti==i).length;if(i==10&&!n)return `<div class="sec off"><span>? ? ?</span><span>—</span></div>`;return `<div class="${n?"":"off"}${i==9?" inf":i==10?" sec":""}" style="--t:${t[2]};--d:${DBG[i]}"><span>${pix(C[i],30)} ${i==9?"∞ ":""}${t[0]}</span><span>${n?"× "+n:"—"} · ${t[1]} pts</span></div>`}).join("")}
+function end(){end0();window.scrollTo(0,0);const big=$("big"),fin=big.textContent,m=score*10;let k=0;const t=setInterval(()=>{k++;if(k>=16){clearInterval(t);big.textContent=fin;big.classList.add("lock")}else big.textContent=Math.round(m*k/16).toLocaleString()+" m"},55);big.classList.remove("lock");
+  document.querySelectorAll("#sum div,#rar div").forEach((e,i)=>{e.style.animationDelay=(.3+i*.07)+"s"})}
+$("start").onclick=()=>start();$("again").onclick=()=>start();$("daily").onclick=()=>start(dailyPick());$("back").onclick=()=>{show("setup");showBest()};
+$("logo").innerHTML=pix("🌊",22);$("logo2").innerHTML=pix("🌊",84);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;clearInterval(tick);clearInterval(trail);clearInterval(mt);clearInterval(scr);pend.forEach(clearTimeout);skipFn=null;show("setup");showBest();const t=$(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});let acTo=null;function acHide(){acTo=null;$("ac").classList.add("hide")}
+function acCheck(){const raw=$("ans").value.trim(),m=raw.length>=4?match(dive[idx],raw):null;if(m&&m.fix&&norm(m.name)!=norm(raw)){acTo=m.name;$("ac").innerHTML="Autocorrect: "+raw.replace(/[<&]/g,"")+" → <b>"+m.name+"</b> · tap or press Tab";$("ac").classList.remove("hide")}else acHide()}
+function acApply(){if(!acTo)return false;$("ans").value=acTo;acHide();$("ans").focus();return true}
+$("ans").addEventListener("input",acCheck);$("ac").onclick=acApply;
+$("ans").addEventListener("keydown",e=>{if(e.key=="Tab"&&acTo){e.preventDefault();acApply()}});
+$("sea").onclick=()=>{if(skipFn)skipFn()};
+$("hint").onclick=()=>{if(!hints)return;hints=0;const p=dive[idx];let t=[3,2,4,0].map(i=>p.tiers[i]).find(x=>x.length),a=t[Math.random()*t.length|0][0];$("hint").disabled=true;$("hint").textContent="Hint used";$("msg").textContent=`Hint: one answer starts with “${a[0].toUpperCase()}” and has ${a.replace(/[^A-Za-z0-9]/g,"").length} letters.`;$("ans").focus()};
+$("share").onclick=()=>{const txt=`scillion.io ${isDaily?"Daily dive "+today():"dive"} — ${(score*10).toLocaleString()} m${infHits?" + ∞":""}\n`+log.map(l=>l.m?C[l.m.ti]:"❌").join(" ");const fail=()=>{$("sharetxt").textContent=txt};try{navigator.clipboard.writeText(txt).then(()=>{$("share").textContent="Copied!"},fail)}catch(e){fail()}};
+try{const c=document.createElement("canvas");c.width=24;c.height=96;const x=c.getContext("2d"),th=[10,14,12,18,16,20,14,10,8,12,18,22,20,16,12,14,10,8,12,16,20,18,14,12];
+  th.forEach((t,r)=>{const y=r*4;x.fillStyle="#12314a";x.fillRect(0,y,t,4);x.fillStyle="#0b2033";x.fillRect(0,y+3,t,1);x.fillStyle="#2f7d8c";x.fillRect(t-2,y,2,3);x.fillStyle="#1c5266";x.fillRect(t-5,y+1,2,1);
+    if(r%5==2){x.fillStyle="#ff77a8";x.fillRect(t,y+1,2,2);x.fillRect(t+2,y,1,1)}if(r%7==4){x.fillStyle="#ffa300";x.fillRect(t,y,1,3);x.fillRect(t+1,y+1,1,1)}if(r%6==0){x.fillStyle="#00a04a";x.fillRect(t,y,1,4);x.fillRect(t+1,y-2,1,3)}});
+  $("sea").style.setProperty("--wall","url("+c.toDataURL()+")")}catch(e){}
+function Ocean(cv,o){o=o||{};const st={depth:0,scroll:0,cur:"🐟",sil:false,glitch:false,scale:o.scale||2,rays:null,tw:null,shake:0,flash:0,fcol:"#fff",sparks:[],cx:0,cy:0};
+  let x=null;try{x=cv.getContext("2d")}catch(e){}
+  const api={reset(){st.depth=0;st.scroll=0;st.tw=null;st.rays=null;st.sil=false;st.glitch=false;st.scale=o.scale||2;st.cur="🐟";st.sparks.length=0},
+    diveTo(d,ti){st.tw={t0:performance.now(),dur:1850,d0:st.depth,d1:d,s0:st.scroll,s1:st.scroll+340+90*ti}},
+    land(){if(st.tw){st.depth=st.tw.d1;st.scroll=st.tw.s1;st.tw=null}st.shake=.35},bump(){st.shake=.25},
+    burst(c){st.flash=.8;st.fcol=c;for(let i=0;i<30;i++){const a=i/30*6.283,v=35+Math.random()*80;st.sparks.push({x:st.cx,y:st.cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.5,c:i%2?c:"#fff",s:i%3?2:3})}}};
+  if(!x||!window.requestAnimationFrame)return Object.assign(st,api);
+  const H=o.h||200;let W=320;const PT=[];for(let i=0;i<54;i++)PT.push([Math.random(),Math.random()*H,.25+Math.random()*.9,Math.random()<.3?2:1]);
+  const sc={};function spr(ch,f,white){const k=ch+f+(white?"w":"");if(!sc[k]){const c=drawC(ch,f);if(white){const g=c.getContext("2d");g.globalCompositeOperation="source-in";g.fillStyle="#fff";g.fillRect(0,0,24,24)}sc[k]=c}return sc[k]}
+  const STOPS=[[0,[41,173,255]],[200,[31,143,224]],[1000,[18,92,150]],[4000,[10,48,82]],[7000,[4,16,30]],[12000,[0,0,0]]];
+  function col(d){d=Math.max(0,d);for(let i=1;i<STOPS.length;i++)if(d<=STOPS[i][0]){const a=STOPS[i-1],b=STOPS[i],p=(d-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>v+(b[1][j]-v)*p)}return[0,0,0]}
+  const rgb=(c,m)=>"rgb("+c.map(v=>Math.round(v*(m==null?1:m))).join(",")+")";
+  const hash=n=>{n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n)};
+  function size(){const r=cv.getBoundingClientRect();if(!r.height||!r.width)return false;const w=Math.max(120,Math.round(H*r.width/r.height));if(w!=cv.width||cv.height!=H){cv.width=w;cv.height=H}W=cv.width;return true}
+  function rocks(par,rowH,base,amp,body,edge,dk,surf,coral){const off=((st.scroll*par)%rowH+rowH)%rowH,r0=Math.floor(st.scroll*par/rowH);
+    for(let k=0;k*rowH-off<H;k++){const y=Math.round(k*rowH-off);if(y+rowH<surf+3)continue;const r=r0+k,th=Math.round(base+hash(r*1.7)*amp+Math.sin(r*.13)*amp*.5+Math.sin(r*.031)*amp*.45);
+      x.fillStyle=rgb(body,dk);x.fillRect(0,y,th,rowH);x.fillRect(W-th,y,th,rowH);
+      if(edge){x.fillStyle=rgb(edge,dk);x.fillRect(th-2,y,2,rowH-1);x.fillRect(W-th,y,2,rowH-1)}
+      if(coral){const hh=hash(r+.5);if(hh>.84){x.fillStyle=hh>.95?"#ffa300":hh>.9?"#00e436":"#ff77a8";x.globalAlpha=Math.max(.25,dk);x.fillRect(th,y,2,2);x.fillRect(W-th-2,y,2,2);x.globalAlpha=1}}}}
+  let last=0;
+  function frame(now){requestAnimationFrame(frame);if(!cv.offsetParent||!size())return;const t=now/1000,dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
+    let speed=0;if(st.tw){const w=st.tw,p=Math.min(1,(now-w.t0)/w.dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,ns=w.s0+(w.s1-w.s0)*e;speed=(ns-st.scroll)/dt;st.scroll=ns;st.depth=w.d0+(w.d1-w.d0)*e;if(p>=1)st.tw=null}
+    x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.globalAlpha=1;
+    if(st.shake>0){st.shake-=dt;x.translate(Math.round((Math.random()-.5)*6),Math.round((Math.random()-.5)*6))}
+    for(let i=0;i<8;i++){x.fillStyle=rgb(col(st.depth*(1+(i-2)*.07)+(i-2)*30));x.fillRect(-6,Math.floor(i*H/8)-6,W+12,Math.ceil(H/8)+12)}
+    const surf=Math.round((o.surf||34)-st.scroll),dk=Math.max(.1,1-st.depth/6000);
+    const la=Math.max(0,.14*(1-st.depth/1500));
+    if(la>0){x.fillStyle="rgba(255,255,255,"+la+")";for(let i=-1;i<W/70+2;i++){const bx=i*70+((t*5)%70),y0=Math.max(0,surf);x.beginPath();x.moveTo(bx,y0);x.lineTo(bx+18,y0);x.lineTo(bx-52,H);x.lineTo(bx-78,H);x.fill()}}
+    rocks(.45,6,8,16,[14,58,96],null,Math.max(.08,dk*.8),surf,false);
+    rocks(1,4,7,10,[18,49,74],[47,125,140],dk,surf,true);
+    if(surf>-4){x.fillStyle="#c6ecff";x.fillRect(-6,-6,W+12,surf+6);x.fillStyle="#ffec27";x.fillRect(W-58,Math.round(surf*.2),14,14);x.fillStyle="#fff7a8";x.fillRect(W-61,Math.round(surf*.2)-3,20,3);x.fillRect(W-61,Math.round(surf*.2)+14,20,3);x.fillRect(W-61,Math.round(surf*.2),3,14);x.fillRect(W-44,Math.round(surf*.2),3,14);
+      x.fillStyle="#fff";[[.12,.3],[.55,.16],[.8,.5]].forEach(c=>{const cx=Math.round(((c[0]*W+t*3)%(W+60))-30),cy=Math.round(surf*c[1]);x.fillRect(cx,cy,26,5);x.fillRect(cx+6,cy-4,12,4)});
+      x.fillStyle="#7fd4ff";x.fillRect(-6,surf,W+12,5);x.fillStyle="#fff";for(let i=-1;i<W/12+1;i++)x.fillRect(i*12+Math.round((t*6)%12),surf-1+((i+Math.floor(t*2))%2),7,2)}
+    for(const p of PT){const px=Math.round(p[0]*W),py=((p[1]-st.scroll*p[2])%H+H)%H;if(py<surf+6)continue;x.fillStyle="rgba(255,241,232,"+(.2+.35*p[2])+")";const len=Math.min(16,Math.abs(speed)*.014*p[2]);x.fillRect(px,Math.round(py),p[3],Math.max(p[3],Math.round(len)))}
+    const cx=st.cx=Math.round(W*(o.cx||.5)),cy=st.cy=o.cy||74,s=st.scale;
+    if(st.rays){x.fillStyle=st.rays;x.globalAlpha=.32;for(let k=0;k<12;k++){const a=Math.floor(t*10)/10*.9+k*Math.PI/6;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*170,cy+Math.sin(a)*170);x.lineTo(cx+Math.cos(a+.2)*170,cy+Math.sin(a+.2)*170);x.fill()}x.globalAlpha=1}
+    if(st.depth>2500||st.rays){x.fillStyle=st.rays||"#cfeaf2";x.globalAlpha=.12;for(const r of[20,15,10]){x.beginPath();x.arc(cx,cy,r*s,0,6.3);x.fill()}x.globalAlpha=1}
+    const img=spr(st.cur,(t*3|0)%2,st.sil),z=24*s;
+    if(st.tw){x.save();x.translate(cx+Math.round(Math.sin(t*28)*1.5),cy+6);x.rotate(-Math.PI/2);x.drawImage(img,-z/2,-z/2,z,z);x.restore();if(Math.random()<.6)st.sparks.push({x:cx-4+Math.random()*8,y:cy-z/2,vx:(Math.random()-.5)*10,vy:-40-Math.random()*40,l:.5,c:"#fff1e8",s:Math.random()<.5?1:2})}
+    else{const bob=Math.round(Math.sin(t*2.2)*2),pulse=st.sil?1+.25*((t*9|0)%2):1,zz=Math.round(z*pulse),gx=st.glitch&&Math.random()<.14?Math.round(Math.random()*10-5):0;x.drawImage(img,cx-zz/2+gx,cy-zz/2+bob,zz,zz);
+      if(st.glitch&&Math.random()<.1){const sy=Math.random()*20|0;x.drawImage(img,0,sy,24,3,cx-zz/2+6,cy-zz/2+bob+sy*s,zz,3*s)}
+      if(!o.quiet&&Math.random()<.012)st.sparks.push({x:cx-z/2+2,y:cy,vx:-4,vy:-18,l:1.4,c:"#fff1e8",s:1})}
+    for(let i=st.sparks.length-1;i>=0;i--){const k=st.sparks[i];k.x+=k.vx*dt;k.y+=k.vy*dt;k.l-=dt;if(k.l<=0){st.sparks.splice(i,1);continue}x.fillStyle=k.c;x.globalAlpha=Math.min(1,k.l*2);x.fillRect(Math.round(k.x),Math.round(k.y),k.s,k.s)}x.globalAlpha=1;
+    if(st.depth>1500){const a=Math.min(.7,(st.depth-1500)/9000)/3;x.fillStyle="#000";for(const m of[10,24,40]){x.globalAlpha=a;x.fillRect(-6,-6,m+6,H+12);x.fillRect(W-m,-6,m+6,H+12);x.fillRect(-6,-6,W+12,m*.5+6);x.fillRect(-6,H-m*.5,W+12,m)}x.globalAlpha=1}
+    if(st.flash>0){x.globalAlpha=Math.min(1,st.flash);x.fillStyle=st.fcol;x.fillRect(-6,-6,W+12,H+12);x.globalAlpha=1;st.flash-=dt*1.8}}
+  requestAnimationFrame(frame);return Object.assign(st,api)}
+
+const OC=Ocean($("cv"),{h:200,surf:30,cy:70}),HERO=Ocean($("hcv"),{h:150,surf:117,cy:136,cx:.2,scale:1});
+function seaReset(){OC.reset();$("sea").querySelectorAll(".zone").forEach(e=>e.remove());seaMove()}
+function seaMove(){$("mark").textContent=""}
+function seaDive(ti,pts){zones(pts||0);OC.diveTo(score*10,ti)}
+function seaLand(){clearInterval(trail);OC.land()}
+function burst(col){OC.burst(col)}
+function setMe(ch){OC.cur=ch}
+function rays(ti){OC.rays=ti>=5?T[ti][2]:null}
+muteLbl();drawChips();showBest();
+</script>
+</body>
+</html>
