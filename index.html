@@ -205,6 +205,7 @@ button.go{font-size:16px;padding:12px 22px}
 /* rarity badges stay pixel art */
 .badge,#morph b{font:11px/1.7 var(--pixel);border:3px solid #000;border-radius:0;box-shadow:4px 4px 0 #000;padding:8px 12px;color:#000;text-shadow:none;image-rendering:pixelated}
 #morph b{font-size:12px;margin-top:8px}
+#wv{display:block;width:216px;height:144px;margin:0 auto 2px;image-rendering:pixelated;image-rendering:crisp-edges}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes rise{to{transform:translateY(-340px) translateX(12px);opacity:0}}
 @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.7)}100%{transform:scale(1.15)}}
@@ -226,7 +227,7 @@ button.go{font-size:16px;padding:12px 22px}
 <nav id="nav"><button data-go="top" class="brand"><span id="logo"></span> scillion.io</button><span class="links"><button id="mute">Sound: on</button></span></nav>
 
 <section id="setup">
-<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin"><span id="logo2" hidden></span><h1>SCILLION</h1>
+<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin"><canvas id="wv" width="72" height="48" aria-hidden="true"></canvas><h1>SCILLION</h1>
 <p>one in infinity.</p>
 <div class="menu">
 <button class="go" id="daily">Daily dive</button>
@@ -490,7 +491,20 @@ $("unl").onclick=()=>{sel=new Set(events);div="BC";[...$("divs").querySelectorAl
 function panel(id){document.querySelectorAll(".pan").forEach(e=>e.classList.toggle("hide",e.id!=id));if(id=="arch")drawArch();showBest()}
 function drawArch(){let o="";for(let i=0;i<10;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");o+=`<button data-day="${k}">${i?k:"Today"}${dres[k]!=null?" · ✓ "+(dres[k]*10).toLocaleString()+" m":""}</button>`}$("archl").innerHTML=o}
 $("archl").onclick=e=>{const k=e.target.dataset.day;if(!k)return;dailyDate=k;start(dailyPick(k))};$("back").onclick=()=>{show("setup");showBest()};
-$("logo").innerHTML=pix("🌊",22);$("logo2").innerHTML=pix("🌊",84);
+$("logo").innerHTML=pix("🌊",22);(function(){const c=$("wv");let x=null;try{x=c.getContext("2d")}catch(e){}if(!x||!window.requestAnimationFrame)return;
+  const still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,R=Math.round;
+  function path(pts){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(R(p[0]),R(p[1])):x.moveTo(R(p[0]),R(p[1])))}
+  function draw(now){if(!still)requestAnimationFrame(draw);if(!c.offsetParent)return;const p=still?0.1:now/1000*.8,w=p*6.283,a=Math.sin(w),b=Math.cos(w);
+    x.clearRect(0,0,72,48);
+    x.fillStyle="#1877bd";x.beginPath();x.moveTo(0,48);for(let px=0;px<=72;px+=3)x.lineTo(px,R(35+Math.sin(px*.2-w)*2.5));x.lineTo(72,48);x.fill();
+    const top=[[2,34+a],[10,20+a*1.5],[22,9+a],[36,5],[48,8-a],[56+b*1.5,15-a],[58+b*2,24-a*1.5]];
+    x.fillStyle="#29adff";path([[0,48],...top,[52+b,21],[46,16],[39,17],[34,23],[33,31],[38,39],[50,44],[72,45],[72,48]]);x.fill();
+    x.fillStyle="#125c96";path([[46,16],[39,17],[34,23],[33,31],[38,39],[50,44],[44,35],[42,26],[47,20]]);x.fill();
+    x.strokeStyle="#8fd3ff";x.lineWidth=2;for(const k of[0,1,2]){const s=((p*1.3+k/3)%1);x.globalAlpha=1-s;path([[12+k*5+s*6,30-k*4-s*6+a],[20+k*5+s*6,20-k*4-s*6+a]]);x.stroke()}x.globalAlpha=1;
+    x.strokeStyle="#fff";x.lineWidth=3;x.lineJoin="round";path(top);x.stroke();
+    x.fillStyle="#fff";for(let i=0;i<7;i++){const s=(p*1.6+i/7)%1;x.globalAlpha=1-s;x.fillRect(R(58+b*2+s*(6+i%3*3)),R(24-a*1.5+s*s*20-(i%2)*4*(1-s)),2,2)}
+    for(let i=0;i<9;i++){const s=((i*8-p*14)%72+72)%72;x.globalAlpha=.9;x.fillRect(R(s),R(45+Math.sin(i*2+w)*1),3,1)}x.globalAlpha=1}
+  requestAnimationFrame(draw)})();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;clearInterval(tick);clearInterval(trail);clearInterval(mt);clearInterval(scr);pend.forEach(clearTimeout);skipFn=null;show("setup");showBest();const t=$(b.dataset.go);if(t&&t.classList.contains("pan"))panel(t.id);else document.querySelectorAll(".pan").forEach(e=>e.classList.add("hide"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});let acTo=null;function acHide(){acTo=null;$("ac").classList.add("hide")}
 function acCheck(){const raw=$("ans").value.trim(),m=raw.length>=4?match(dive[idx],raw):null;if(m&&m.fix&&norm(m.name)!=norm(raw)){acTo=m.name;$("ac").innerHTML="Autocorrect: "+raw.replace(/[<&]/g,"")+" → <b>"+m.name+"</b> · tap or press Tab";$("ac").classList.remove("hide")}else acHide()}
 function acApply(){if(!acTo)return false;$("ans").value=acTo;acHide();$("ans").focus();return true}
