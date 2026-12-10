@@ -433,7 +433,7 @@ $("divs").onclick=e=>{const d=e.target.dataset.d;if(!d)return;div=d;[...$("divs"
 $("chips").onclick=e=>{const v=e.target.dataset.e;if(!v)return;sel.has(v)?sel.delete(v):sel.add(v);drawChips()};
 $("all").onclick=()=>{sel=new Set(events);drawChips()};$("none").onclick=()=>{sel.clear();drawChips()};
 function best(v){try{const b=+localStorage.getItem("sdd-best")||0;if(v>b)localStorage.setItem("sdd-best",v);return Math.max(b,v||0)}catch(e){return v||0}}
-function showBest(){drawLadder();const td=dres[today()];$("daily").textContent="Daily dive"+(td!=null?" · ✓ "+(td*10).toLocaleString()+" m":"");$("best2").textContent=best(0)?"Your deepest dive: "+(best(0)*10).toLocaleString()+" m":"No dives yet. Your deepest dive and every creature you catch show up here.";const b=best(0);$("best").textContent=b?`Your deepest dive: ${(b*10).toLocaleString()} m`:""}
+function showBest(){drawLadder();const td=dres[today()];$("daily").textContent="Daily dive"+(td!=null?" · done: "+(td*10).toLocaleString()+" m":"");$("best2").textContent=best(0)?"Your deepest dive: "+(best(0)*10).toLocaleString()+" m":"No dives yet. Your deepest dive and every creature you catch show up here.";const b=best(0);$("best").textContent=b?`Your deepest dive: ${(b*10).toLocaleString()} m`:""}
 function show(id){["setup","play","end"].forEach(s=>$(s).classList.toggle("hide",s!=id))}
 const key=p=>p.ev+"|"+p.q;let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem("sdd-seen")||"[]"))}catch(e){}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -489,7 +489,7 @@ $("start").onclick=()=>start();$("again").onclick=()=>start();let dailyDate=toda
 $("daily").onclick=()=>{dailyDate=today();start(dailyPick())};
 $("unl").onclick=()=>{sel=new Set(events);div="BC";[...$("divs").querySelectorAll("[data-d]")].forEach(b=>b.classList.toggle("on",b.dataset.d=="BC"));drawChips();start()};
 function panel(id){document.querySelectorAll(".pan").forEach(e=>e.classList.toggle("hide",e.id!=id));if(id=="arch")drawArch();showBest()}
-function drawArch(){let o="";for(let i=0;i<10;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");o+=`<button data-day="${k}">${i?k:"Today"}${dres[k]!=null?" · ✓ "+(dres[k]*10).toLocaleString()+" m":""}</button>`}$("archl").innerHTML=o}
+function drawArch(){let o="";for(let i=0;i<10;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");o+=`<button data-day="${k}">${i?k:"Today"}${dres[k]!=null?" · done: "+(dres[k]*10).toLocaleString()+" m":""}</button>`}$("archl").innerHTML=o}
 $("archl").onclick=e=>{const k=e.target.dataset.day;if(!k)return;dailyDate=k;start(dailyPick(k))};$("back").onclick=()=>{show("setup");showBest()};
 $("logo").innerHTML=pix("🌊",22);(function(){const c=$("wv");let x=null;try{x=c.getContext("2d")}catch(e){}if(!x||!window.requestAnimationFrame)return;
   const still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,R=Math.round;
