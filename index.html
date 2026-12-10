@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>scillion.io</title>
 <meta name="claude:search" content="scillion.io is the website for Scillion, a Krillion-style rare-answer trivia game covering every 2027 Science Olympiad Division B and C event. You type one answer to each open-ended prompt in 25 seconds, and rarer answers sink you deeper through ten depth tiers, from Plankton down to One in Infinity. Retro pixel-art look: the dive fills the screen with an animated ocean that darkens with depth, with hand-drawn pixel creatures, blocky panels with a depth ladder and an animated sea where your fish dives deeper after each answer and transforms into the creature for the rarity tier it reached. A Krillion-style study game.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
 /* Layout: one centred column of chunky arcade panels over a navy sea; the dive screen is a single card with the sea on top. */
 :root{color-scheme:dark;--bg:#1d2b53;--panel:#0f1630;--edge:#2b3a78;--ink:#fff1e8;--mute:#a9b4d6;--gold:#ffec27;--blue:#29adff;--pink:#ff77a8;--red:#ff004d;--line:#2b3a78;--acc:#29adff;
---pixel:"Press Start 2P","Courier New",monospace;--display:"Nunito","Trebuchet MS",Verdana,sans-serif;--body:"Nunito","Trebuchet MS",Verdana,sans-serif}
+--pixel:"Press Start 2P","Courier New",monospace;--display:"Pixelify Sans","Courier New",monospace;--body:"Pixelify Sans","Courier New",monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font:22px/1.25 var(--body);color:var(--ink);background:var(--bg);transition:background-color 1.6s steps(8);min-height:100vh}
@@ -206,6 +206,45 @@ button.go{font-size:16px;padding:12px 22px}
 .badge,#morph b{font:11px/1.7 var(--pixel);border:3px solid #000;border-radius:0;box-shadow:4px 4px 0 #000;padding:8px 12px;color:#000;text-shadow:none;image-rendering:pixelated}
 #morph b{font-size:12px;margin-top:8px}
 #wv{display:block;width:216px;height:144px;margin:0 auto 2px;image-rendering:pixelated;image-rendering:crisp-edges}
+/* pixel type is back; layout: sky-and-sea title screen, HUD boxes on top, prompt panel under them, answer bar docked at the bottom */
+button,.menu button{font-weight:600;letter-spacing:.04em}
+.hero{display:block;min-height:calc(100vh - 56px)}
+.heroin{min-height:calc(100vh - 56px);display:grid;grid-template-rows:54% 1fr;padding:0 16px}
+.htop{align-self:center;padding-top:10px}.hbot{align-self:start;padding:22px 0 30px}
+#wv{width:150px;height:100px}
+.hero h1{font-size:clamp(28px,7.5vw,60px);margin:6px 0 10px}
+.hero p.tag{font:12px/1.6 var(--pixel);letter-spacing:.5em;color:#1b4f86;text-transform:uppercase;margin:0 auto}
+.hero p.facts{color:#14294a;font-size:18px;font-weight:600;margin:12px auto 0;max-width:none}
+.hero p.sub{color:var(--mute);margin-top:20px}
+button.big{width:min(560px,90vw);font:14px/1.6 var(--pixel);padding:20px;border-radius:8px;letter-spacing:.25em;text-transform:uppercase}
+.menu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.menu button{width:auto;font-size:14px;padding:9px 14px;border-radius:6px;text-transform:uppercase;letter-spacing:.14em;background:#0b1730cc;border:1px solid #2c4a7c}
+#arch .menu{display:grid}#arch .menu button{width:min(330px,82vw)}
+.card{border-radius:10px}
+.hud{display:flex;justify-content:center;padding:10px 14px 30px;background:none}
+#quit{position:absolute;left:14px;top:14px;border-radius:6px}
+.hudc{display:flex;gap:16px;align-items:center}
+.box{background:#0b1730f2;border:2px solid #24406e;border-radius:8px;padding:6px 14px 8px;min-width:118px}
+.box small{display:block;font:600 11px/1.5 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.box b,.box .lcd{display:block;font:13px/1.5 var(--pixel);color:#7fd4ff;background:none;padding:0;border-radius:0}
+.box.r{text-align:right}.box.r b{color:var(--pink)}
+#prog{font-size:0}.pips{margin:0}.pips i{width:14px;height:14px;border-radius:2px;background:#0b1730;border:2px solid #24406e}.pips i.now{background:var(--pink);border-color:#fff}
+#panel{position:absolute;left:50%;transform:translateX(-50%);top:86px;width:min(640px,calc(100% - 24px));max-height:62%;overflow:auto;background:#0b1730f2;border:2px solid #24406e;border-radius:10px;padding:14px 18px;box-shadow:0 10px 30px #0008}
+#ev{color:var(--pink);font:600 12px/1.6 var(--body);letter-spacing:.3em}
+#q{font-size:28px;font-weight:600;margin:6px 0 4px}
+.sink{color:var(--mute);font-size:13px;letter-spacing:.2em;margin:6px 0 0}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(#0000,#050b18 34%)}
+#dock>*{max-width:720px;margin-left:auto;margin-right:auto}
+.dockin{display:flex;gap:10px;align-items:center}#f{flex:1;flex-wrap:nowrap}
+#tnum{flex:none;width:50px;height:50px;border-radius:50%;border:3px solid #24406e;display:grid;place-items:center;font:12px var(--pixel);color:#7fd4ff;background:#0b1730}
+#tnum.low{color:var(--red);border-color:var(--red)}
+#ans{border-radius:6px;border:2px solid #7fd4ff;background:#0b1730;letter-spacing:.06em}
+#dock button.go{border-radius:6px;background:var(--pink);color:#000;text-transform:uppercase;letter-spacing:.2em}
+#timer{height:4px;margin:8px auto 6px;border-radius:0;background:#ffffff1a}#timer i{border-radius:0}
+#hint{border-radius:6px;font-size:13px;padding:6px 12px}
+#morph{top:auto;bottom:54px;font:600 17px/1.5 var(--body)}
+#mark{top:auto;bottom:22px;right:50%;transform:translateX(50%)}
+@media (max-width:560px){.box{min-width:86px;padding:5px 9px}.hudc{gap:8px}#quit{top:auto;bottom:calc(100% - 132px);display:none}#panel{top:80px}}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes rise{to{transform:translateY(-340px) translateX(12px);opacity:0}}
 @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.7)}100%{transform:scale(1.15)}}
@@ -227,17 +266,17 @@ button.go{font-size:16px;padding:12px 22px}
 <nav id="nav"><button data-go="top" class="brand"><span id="logo"></span> scillion.io</button><span class="links"><button id="mute">Sound: on</button></span></nav>
 
 <section id="setup">
-<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin"><canvas id="wv" width="72" height="48" aria-hidden="true"></canvas><h1>SCILLION</h1>
-<p>one in infinity.</p>
+<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin">
+<div class="htop"><canvas id="wv" width="72" height="48" aria-hidden="true"></canvas><h1>SCILLION</h1>
+<p class="tag">one in infinity</p>
+<p class="facts">Seven prompts · 25 seconds each · the rarer your answer, the deeper you go</p></div>
+<div class="hbot">
+<button class="go big" id="daily">Daily dive</button>
 <div class="menu">
-<button class="go" id="daily">Daily dive</button>
-<button id="unl">∞ Unlimited</button>
-<button data-go="game">Event packs</button>
-<button data-go="arch">⟲ Archive</button>
-<button data-go="tiers">My Scillion</button>
-<button data-go="how">How to play</button>
+<button id="unl">Unlimited ∞</button><button data-go="game">Event packs</button><button data-go="arch">Archive ⟲</button><button data-go="tiers">My Scillion</button><button data-go="how">How to play</button>
 </div>
-<p class="sub">Rare-answer trivia for every 2027 Science Olympiad event. The rarer your answer, the deeper you sink.</p>
+<p class="sub">Rare-answer trivia for every 2027 Science Olympiad event.</p>
+</div>
 </div></div>
 <div class="card pan hide" id="arch">
 <h2>Archive</h2>
@@ -274,21 +313,25 @@ button.go{font-size:16px;padding:12px 22px}
 
 <section id="play" class="hide">
 <div id="sea" aria-hidden="true"><canvas id="cv"></canvas><div id="me" hidden><span></span></div><div id="morph"></div><div id="mark"></div></div>
-<div class="hud"><button id="quit" data-go="top">✕ Quit</button><span id="prog"></span><span class="dep">Depth <b id="depth" class="lcd">0 m</b></span></div>
-<div id="sheet">
+<div class="hud"><button id="quit" data-go="top">✕ Quit</button>
+<div class="hudc"><div class="box"><small>Depth</small><b id="depth" class="lcd">0 m</b></div><span id="prog"></span><div class="box r"><small>Score</small><b id="score">0</b></div></div></div>
+<div id="panel">
 <div id="ask">
 <p id="ev"></p>
 <div id="q"></div>
-<div id="timer"><i></i></div>
-<form id="f" class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type one answer…"><button class="go">Dive</button></form>
-<button type="button" id="ac" class="hide"></button>
-<div class="row" style="margin-top:8px"><button type="button" id="hint">Hint</button><span id="msg"></span></div>
+<p class="sink">▼ rarer answers go deeper ▼</p>
 </div>
 <div id="res" class="hide">
 <p id="rq"></p>
 <div class="row"><span class="badge" id="rb"></span><span id="rp" style="flex:1"></span><button class="go" id="next">Next prompt</button></div>
 <details id="more"><summary>See every accepted answer</summary><div class="rev" id="rev"></div></details>
 </div>
+</div>
+<div id="dock">
+<div class="dockin"><span id="tnum">25</span><form id="f" class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type one answer…"><button class="go">Dive</button></form></div>
+<div id="timer"><i></i></div>
+<button type="button" id="ac" class="hide"></button>
+<div class="row"><button type="button" id="hint">Hint</button><span id="msg"></span></div>
 </div>
 </section>
 
@@ -459,10 +502,10 @@ function setMe(ch,sz){$("me").firstElementChild.innerHTML=pix(ch,sz||100)}
 function countDepth(a,b){let k=0;const t=setInterval(()=>{k++;if(k>=12){clearInterval(t);hud()}else $("depth").textContent=Math.round((a+(b-a)*k/12)*10).toLocaleString()+" m"},125)}
 function morph(ti,now){const me=$("me"),to=C[ti],from=cur;let k=now?8:0;clearInterval(mt);sfx.tier(ti);const step=()=>{k++;setMe(k%2?to:from,ti>=9?124:100);me.classList.toggle("evo",k<9);OC.sil=k<9;if(k>=9){clearInterval(mt);cur=to;me.classList.toggle("glow",ti==9);me.classList.toggle("glitch",ti==10);OC.glitch=ti==10;OC.scale=ti>=9?3:2;me.classList.remove("pop");void me.offsetWidth;me.classList.add("pop");burst(T[ti][2]);rays(ti);
   $("morph").innerHTML=`${ti==10?"You weren't meant to find this…<br>":""}Your fish turned into a ${CN[ti]}!<br><b style="background:${T[ti][2]}">${ti==9?"∞ ":""}${T[ti][0]}</b>`}};if(now)step();else mt=setInterval(step,110)}
-function hud(){$("prog").innerHTML=`<span class="pips">${dive.map((_,i)=>i<log.length?`<i style="background:${log[i].m?T[log[i].m.ti][2]:"#5f574f"}"></i>`:i==idx?`<i class="now"></i>`:"<i></i>").join("")}</span>Prompt ${Math.min(idx+1,dive.length)} of ${dive.length}`;$("depth").textContent=(score*10).toLocaleString()+" m"+(infHits?" + ∞":"");document.body.style.setProperty("--bg","#070b1a")}
-function ask(){const p=dive[idx];hud();$("ask").classList.remove("hide");$("res").classList.add("hide");$("ev").textContent=p.ev+" · Division "+(p.div=="BC"?"B & C":p.div);$("q").textContent=p.q;$("q").classList.remove("in");void $("q").offsetWidth;$("q").classList.add("in");rays(-1);OC.sil=false;$("ans").value="";$("msg").textContent="";$("morph").textContent="";acHide();$("hint").disabled=!hints;$("hint").textContent=hints?"Hint (1 left)":"Hint used";$("ans").focus({preventScroll:true});$("play").scrollIntoView({block:"start"});
+function hud(){$("score").textContent=score.toLocaleString();$("prog").innerHTML=`<span class="pips">${dive.map((_,i)=>i<log.length?`<i style="background:${log[i].m?T[log[i].m.ti][2]:"#5f574f"}"></i>`:i==idx?`<i class="now"></i>`:"<i></i>").join("")}</span>Prompt ${Math.min(idx+1,dive.length)} of ${dive.length}`;$("depth").textContent=(score*10).toLocaleString()+" m"+(infHits?" + ∞":"");document.body.style.setProperty("--bg","#070b1a")}
+function ask(){const p=dive[idx];hud();$("ask").classList.remove("hide");$("res").classList.add("hide");$("dock").classList.remove("hide");$("ev").textContent="Prompt "+(idx+1)+" of "+dive.length+" · "+p.ev;$("q").textContent=p.q;$("q").classList.remove("in");void $("q").offsetWidth;$("q").classList.add("in");rays(-1);OC.sil=false;$("ans").value="";$("msg").textContent="";$("morph").textContent="";acHide();$("hint").disabled=!hints;$("hint").textContent=hints?"Hint (1 left)":"Hint used";$("ans").focus({preventScroll:true});$("play").scrollIntoView({block:"start"});
   left=SEC;bar();clearInterval(tick);tick=setInterval(()=>{left-=.25;bar();if(left>0&&left<=5&&left%1==0)sfx.tick();if(left<=0){const m=match(p,$("ans").value);finish(m,$("ans").value)}},250)}
-function bar(){const i=$("timer").firstElementChild;i.style.width=Math.max(0,left/SEC*100)+"%";i.style.background=left<6?"var(--red)":"var(--acc)";$("timer").classList.toggle("low",left<6&&left>0)}
+function bar(){const i=$("timer").firstElementChild;i.style.width=Math.max(0,left/SEC*100)+"%";i.style.background=left<6?"var(--red)":"var(--acc)";$("timer").classList.toggle("low",left<6&&left>0);$("tnum").textContent=Math.max(0,Math.ceil(left));$("tnum").classList.toggle("low",left<6)}
 function match(p,raw){const g=norm(raw);if(!g)return null;const gs=sing(g);let bestM=null,bd=9;
   p.tiers.forEach((t,ti)=>t.forEach(al=>al.forEach(x=>{const n=norm(x);if(n==g||sing(n)==gs){if(bd>0){bd=0;bestM={ti,name:al[0]}}return}
     const th=Math.min(thr(n.length),thr(g.length)+1);if(th){const d=lev(g,n);if(d<=th&&d<bd){bd=d;bestM={ti,name:al[0],fix:1}}}})));
@@ -470,13 +513,13 @@ function match(p,raw){const g=norm(raw);if(!g)return null;const gs=sing(g);let b
   return bestM}
 $("f").onsubmit=e=>{e.preventDefault();acApply();const p=dive[idx],raw=$("ans").value.trim();if(!raw)return;const m=match(p,raw);if(m)finish(m,raw);else{$("msg").textContent=`“${raw}” isn't on the list — try another before time runs out.`;$("ans").select()}};
 function finish(m,raw){clearInterval(tick);const p=dive[idx],pts=m?T[m.ti][1]:0;score+=pts;if(m){col[m.ti]++;try{localStorage.setItem("sdd-col",JSON.stringify(col))}catch(e){}}if(m&&m.ti==9)infHits++;if(m&&m.ti==10){try{localStorage.setItem("sdd-secret","1")}catch(e){}}log.push({p,m,raw,pts});if(m)$("depth").textContent="? ? ?";else hud();
-  $("ask").classList.add("hide");$("res").classList.add("hide");$("rq").textContent=p.ev+" — "+p.q;
+  $("ask").classList.add("hide");$("res").classList.add("hide");$("dock").classList.add("hide");$("rq").textContent=p.ev+" — "+p.q;
   $("rb").innerHTML=m?pix(C[m.ti],34)+" "+(m.ti==9?"∞ ":"")+T[m.ti][0]:"No catch";$("rb").style.background=m?T[m.ti][2]:"#56707a";
   $("rp").textContent=m?`${m.fix?"Spelling corrected: “"+raw.trim()+"” → ":""}${m.name} · +${pts} pts`:(raw.trim()?`“${raw.trim()}” wasn't accepted.`:"Time ran out.");
   $("rev").innerHTML=p.tiers.map((t,ti)=>t.length&&(ti<10||(m&&m.ti==10))?`<div style="border-color:${T[ti][2]}"><b>${T[ti][0]}</b> ${t.map(al=>m&&m.ti==ti&&m.name==al[0]?`<mark>${al[0]}</mark>`:al[0]).join(", ")}</div>`:"").join("");
   $("next").textContent=idx+1<dive.length?"Next prompt":"See results";
   const reveal=()=>{skipFn=null;$("res").classList.remove("hide");$("next").focus({preventScroll:true});$("play").scrollIntoView({block:"start"})};
-  if(m){$("morph").textContent="Diving…";seaDive(m.ti,pts);sfx.dive();clearInterval(scr);scr=setInterval(()=>{$("depth").textContent=String(Math.random()*90000+1000|0).replace(/\B(?=(\d{3})+$)/,",")+" m"},70);$("mark").textContent="tap the sea to skip";const land=()=>{$("mark").textContent="";clearInterval(scr);seaLand();sfx.land();hud();const l=$("depth");l.classList.remove("lock");void l.offsetWidth;l.classList.add("lock");seaMove();$("morph").innerHTML=`+${(pts*10).toLocaleString()} m deeper<br>Depth: ${(score*10).toLocaleString()} m${infHits?" + ∞":""}`};pend=[setTimeout(land,1900),setTimeout(()=>morph(m.ti),3100),setTimeout(reveal,4700)];skipFn=()=>{pend.forEach(clearTimeout);$("sea").querySelectorAll(".streak,.zone").forEach(e=>e.remove());land();morph(m.ti,true);reveal()}}
+  if(m){$("morph").textContent="Diving…";seaDive(m.ti,pts);sfx.dive();$("score").textContent="…";clearInterval(scr);scr=setInterval(()=>{$("depth").textContent=String(Math.random()*90000+1000|0).replace(/\B(?=(\d{3})+$)/,",")+" m"},70);$("mark").textContent="tap the sea to skip";const land=()=>{$("mark").textContent="";clearInterval(scr);seaLand();sfx.land();hud();const l=$("depth");l.classList.remove("lock");void l.offsetWidth;l.classList.add("lock");seaMove();$("morph").innerHTML=`+${(pts*10).toLocaleString()} m deeper<br>Depth: ${(score*10).toLocaleString()} m${infHits?" + ∞":""}`};pend=[setTimeout(land,1900),setTimeout(()=>morph(m.ti),3100),setTimeout(reveal,4700)];skipFn=()=>{pend.forEach(clearTimeout);$("sea").querySelectorAll(".streak,.zone").forEach(e=>e.remove());land();morph(m.ti,true);reveal()}}
   else{const me=$("me");me.classList.remove("shake");void me.offsetWidth;me.classList.add("shake");OC.bump();$("morph").textContent="No catch — your fish stays put.";sfx.miss();reveal()}}
 $("next").onclick=()=>{idx++;idx<dive.length?ask():end()};
 function end0(){show("end");best(score);$("end").querySelector("h2").textContent=isDaily?"Daily dive complete · "+dailyDate:"Dive complete";const m=score*10;$("big").textContent=m.toLocaleString()+" m"+(infHits?"  + ∞":"");
@@ -526,7 +569,7 @@ function Ocean(cv,o){o=o||{};const st={depth:0,scroll:0,cur:"🐟",sil:false,gli
   if(!x||!window.requestAnimationFrame)return Object.assign(st,api);
   const H=o.h||200;let W=320,K=1;const PT=[];for(let i=0;i<60;i++)PT.push([Math.random(),Math.random()*H,.25+Math.random()*.9,.5+Math.random()*.9]);
   const sc={};function spr(ch,f,white){const k=ch+f+(white?"w":"");if(!sc[k]){const c=drawC(ch,f);if(white){const g=c.getContext("2d");g.globalCompositeOperation="source-in";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height)}sc[k]=c}return sc[k]}
-  const STOPS=[[0,[41,173,255]],[200,[31,143,224]],[1000,[18,92,150]],[4000,[10,48,82]],[7000,[4,16,30]],[12000,[0,0,0]]];
+  const STOPS=[[0,[52,104,160]],[200,[36,76,126]],[1000,[20,46,86]],[4000,[10,24,50]],[7000,[4,10,22]],[12000,[0,0,0]]];const FISH=[];for(let i=0;i<10;i++)FISH.push({x:Math.random(),y:Math.random()*260,v:(4+Math.random()*6)*(i%2?1:-1),s:.7+Math.random()*.7});
   function col(d){d=Math.max(0,d);for(let i=1;i<STOPS.length;i++)if(d<=STOPS[i][0]){const a=STOPS[i-1],b=STOPS[i],p=(d-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>v+(b[1][j]-v)*p)}return[0,0,0]}
   const rgb=(c,m,a)=>"rgba("+c.map(v=>Math.round(v*(m==null?1:m))).join(",")+","+(a==null?1:a)+")";
   const hash=n=>{n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n)};
@@ -542,17 +585,20 @@ function Ocean(cv,o){o=o||{};const st={depth:0,scroll:0,cur:"🐟",sil:false,gli
     let speed=0;if(st.tw){const w=st.tw,p=Math.min(1,(now-w.t0)/w.dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,ns=w.s0+(w.s1-w.s0)*e;speed=(ns-st.scroll)/dt;st.scroll=ns;st.depth=w.d0+(w.d1-w.d0)*e;if(p>=1)st.tw=null}
     x.setTransform(K,0,0,K,0,0);x.imageSmoothingEnabled=false;x.globalAlpha=1;
     if(st.shake>0){st.shake-=dt;x.translate((Math.random()-.5)*5,(Math.random()-.5)*5)}
-    let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(col(st.depth*.85-50)));g.addColorStop(1,rgb(col(st.depth*1.35+160)));x.fillStyle=g;x.fillRect(-8,-8,W+16,H+16);
+    let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(col(st.depth*.85-50)));g.addColorStop(1,rgb(col(o.deep?st.depth+3200:st.depth*1.35+420)));x.fillStyle=g;x.fillRect(-8,-8,W+16,H+16);
     const surf=(o.surf||34)-st.scroll,dk=Math.max(.1,1-st.depth/6000);
     const la=Math.max(0,.13*(1-st.depth/1500));
     if(la>0)for(let i=-1;i<W/70+2;i++){const bx=i*70+((t*5)%70),y0=Math.max(0,surf);g=x.createLinearGradient(0,y0,0,H);g.addColorStop(0,"rgba(255,255,255,"+la+")");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.moveTo(bx,y0);x.lineTo(bx+18,y0);x.lineTo(bx-52,H);x.lineTo(bx-78,H);x.fill()}
     rocks(.45,9,8,16,[14,58,96],null,Math.max(.08,dk*.8),surf,false);
     rocks(1,7,7,10,[18,49,74],[60,140,155],dk,surf,true);
-    if(surf>-6){g=x.createLinearGradient(0,0,0,Math.max(1,surf));g.addColorStop(0,"#8fd3ff");g.addColorStop(1,"#d8f1ff");x.fillStyle=g;x.fillRect(-8,-8,W+16,surf+8);
-      const sx=W-52,sy=surf*.3;g=x.createRadialGradient(sx,sy,2,sx,sy,22);g.addColorStop(0,"rgba(255,244,150,.9)");g.addColorStop(1,"rgba(255,244,150,0)");x.fillStyle=g;x.beginPath();x.arc(sx,sy,22,0,6.3);x.fill();x.fillStyle="#ffe94a";x.beginPath();x.arc(sx,sy,8,0,6.3);x.fill();
-      x.fillStyle="rgba(255,255,255,.95)";[[.12,.34],[.55,.2],[.8,.55]].forEach(c=>{const cx=((c[0]*W+t*3)%(W+70))-35,cy=surf*c[1];for(const b of[[0,0,6],[8,-3,8],[17,0,6],[8,2,7]]){x.beginPath();x.arc(cx+b[0],cy+b[1],b[2]*.8,0,6.3);x.fill()}});
-      x.beginPath();x.moveTo(-8,surf+8);for(let px=-8;px<=W+8;px+=4)x.lineTo(px,surf+Math.sin(px*.12+t*2)*1.4);x.lineTo(W+8,surf+8);x.closePath();x.fillStyle="rgba(170,225,255,.85)";x.fill();
-      x.beginPath();for(let px=-8;px<=W+8;px+=4)x.lineTo(px,surf+Math.sin(px*.12+t*2)*1.4);x.strokeStyle="#fff";x.lineWidth=1.3;x.stroke()}
+    if(surf>-6){g=x.createLinearGradient(0,0,0,Math.max(1,surf));g.addColorStop(0,"#a9d3ea");g.addColorStop(1,"#e8f4fa");x.fillStyle=g;x.fillRect(-8,-8,W+16,surf+8);
+      const sx=W*.82,sy=surf*.22;g=x.createRadialGradient(sx,sy,2,sx,sy,26);g.addColorStop(0,"rgba(255,236,150,.85)");g.addColorStop(1,"rgba(255,236,150,0)");x.fillStyle=g;x.beginPath();x.arc(sx,sy,26,0,6.3);x.fill();
+      [[.1,.3,1],[.48,.5,1.4],[.85,.42,1.1],[.3,.12,.8]].forEach(c=>{const u=3*c[2],cx=Math.round((((c[0]*W+t*2.5*c[2])%(W+90))-45)/u)*u,cy=Math.round(surf*c[1]/u)*u;x.fillStyle="rgba(214,228,240,.9)";x.fillRect(cx-u,cy+u,u*12,u*2);x.fillStyle="#fff";x.fillRect(cx,cy,u*10,u*2);x.fillRect(cx+u*2,cy-u,u*6,u);x.fillRect(cx+u*3,cy-u*2,u*3,u)});
+      const bx=Math.round(W*.1),by=surf+Math.sin(bx*.12+t*2)*1.4;x.fillStyle="#22324f";x.fillRect(bx,by-11,1,6);x.fillStyle="#ffec27";x.fillRect(bx-1,by-13,3,2);x.fillStyle="#ff5a6e";x.fillRect(bx-3,by-6,7,3);x.fillStyle="#fff";x.fillRect(bx-3,by-3,7,2);x.fillStyle="#ff5a6e";x.fillRect(bx-2,by-1,5,3);
+      x.beginPath();x.moveTo(-8,surf+8);for(let px=-8;px<=W+8;px+=4)x.lineTo(px,surf+Math.sin(px*.12+t*2)*1.4);x.lineTo(W+8,surf+8);x.closePath();x.fillStyle=rgb(col(0),1.12);x.fill();
+      x.beginPath();for(let px=-8;px<=W+8;px+=4)x.lineTo(px,surf+Math.sin(px*.12+t*2)*1.4);x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=1.2;x.stroke()}
+    for(const f of FISH){f.x+=f.v*dt/W;if(f.x>1.1)f.x=-.1;if(f.x<-.1)f.x=1.1;const fy=((f.y-st.scroll*.8)%(H+60)+H+60)%(H+60)-20;if(fy<surf+14)continue;const fx=f.x*W,d=f.v>0?1:-1;x.fillStyle="rgba(5,12,26,.5)";x.beginPath();x.ellipse(fx,fy,4.5*f.s,1.8*f.s,0,0,6.3);x.fill();x.beginPath();x.moveTo(fx-d*4*f.s,fy);x.lineTo(fx-d*7*f.s,fy-2*f.s);x.lineTo(fx-d*7*f.s,fy+2*f.s);x.fill()}
+    if(!o.noruler){const rx=W-44,top=Math.max(surf,0);x.fillStyle="rgba(200,225,255,.35)";x.fillRect(rx,top,.8,H-top);const off=((st.scroll)%10+10)%10;for(let y=-off;y<H;y+=10){if(y<top)continue;const big=Math.round((y+st.scroll)/10)%5==0;x.fillRect(rx-(big?7:3),y,big?7:3,.8);if(big&&!st.tw){const ref=st.depth>0?st.py:surf,val=Math.round((st.depth+(y-ref)*2)/10)*10;if(val>=0){x.font="6px monospace";x.textAlign="right";x.fillText((val?"-":"")+val.toLocaleString()+"m",rx-10,y+2)}}}}
     for(const p of PT){const px=p[0]*W,py=((p[1]-st.scroll*p[2])%H+H)%H;if(py<surf+6)continue;x.fillStyle="rgba(255,241,232,"+(.18+.3*p[2])+")";const len=Math.min(18,Math.abs(speed)*.014*p[2]);if(len>2)x.fillRect(px-p[3]*.4,py,p[3]*.8,len);else{x.beginPath();x.arc(px,py,p[3]*.7,0,6.3);x.fill()}}
     const s=st.scale,z=24*s,hx=W*(o.cx||.5),hy=o.cy||74;if(st.px==null){st.px=hx;st.py=hy;st.vx=st.vy=0;st.face=-1;st.tt=0;st.gx=null}
     if(st.tw||st.sil){const q=Math.min(1,dt*6);st.px+=(hx-st.px)*q;st.py+=(hy-st.py)*q;st.vx=st.vy=0;st.tt=0}
@@ -573,7 +619,7 @@ function Ocean(cv,o){o=o||{};const st={depth:0,scroll:0,cur:"🐟",sil:false,gli
     if(st.flash>0){x.globalAlpha=Math.min(1,st.flash);x.fillStyle=st.fcol;x.fillRect(-8,-8,W+16,H+16);x.globalAlpha=1;st.flash-=dt*1.8}}
   requestAnimationFrame(frame);return Object.assign(st,api)}
 
-const OC=Ocean($("cv"),{h:200,surf:30,cy:70}),HERO=Ocean($("hcv"),{h:170,surf:-400,cy:84,cx:.2,scale:1,y0:24,y1:150,speed:18});HERO.depth=3200;HERO.scroll=600;
+const OC=Ocean($("cv"),{h:200,surf:30,cy:120,y0:98,y1:150}),HERO=Ocean($("hcv"),{h:170,surf:92,cy:130,cx:.2,scale:1,y0:110,y1:158,speed:18,deep:1,noruler:1});
 function seaReset(){OC.reset();$("sea").querySelectorAll(".zone").forEach(e=>e.remove());seaMove()}
 function seaMove(){$("mark").textContent=""}
 function seaDive(ti,pts){zones(pts||0);OC.diveTo(score*10,ti)}
