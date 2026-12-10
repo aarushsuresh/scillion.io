@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>scillion.io</title>
-<meta name="claude:search" content="scillion.io is the website for Scillion, a rare-answer trivia game covering every 2027 Science Olympiad Division B and C event. You type one answer to each open-ended prompt in 25 seconds, and rarer answers sink you deeper through ten depth tiers, from Plankton down to One in Infinity. Retro pixel-art look: the dive fills the screen with an animated ocean that darkens with depth, with hand-drawn pixel creatures, blocky panels with a depth ladder and an animated sea where your fish dives deeper after each answer and transforms into the creature for the rarity tier it reached. A Krillion-style study game.">
+<meta name="claude:search" content="scillion.io is the website for Scillion, a Krillion-style rare-answer trivia game covering every 2027 Science Olympiad Division B and C event. You type one answer to each open-ended prompt in 25 seconds, and rarer answers sink you deeper through ten depth tiers, from Plankton down to One in Infinity. Retro pixel-art look: the dive fills the screen with an animated ocean that darkens with depth, with hand-drawn pixel creatures, blocky panels with a depth ladder and an animated sea where your fish dives deeper after each answer and transforms into the creature for the rarity tier it reached. A Krillion-style study game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 /* Layout: one centred column of chunky arcade panels over a navy sea; the dive screen is a single card with the sea on top. */
@@ -155,6 +155,17 @@ body{font-size:18px;line-height:1.35}.mute{font-size:16px}
 .heroin{position:relative;padding:54px 16px 46px}
 .hero h1{color:#fff;text-shadow:4px 4px 0 var(--red),8px 8px 0 #0b1b3f}
 .hero p{color:#0b1b3f;font-weight:600;font-size:20px;max-width:560px}
+/* title screen */
+:root{--bg:#070b1a;--panel:#0c1226;--edge:#1c2a5a}
+.hero{min-height:calc(100vh - 56px);display:grid;align-items:center}
+.heroin{padding:30px 16px}
+.hero h1{font-size:clamp(28px,8vw,64px);letter-spacing:.08em;color:var(--gold);text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;margin:0 0 10px}
+.hero p{color:var(--ink);font-weight:400;font-size:20px;margin:0 auto}
+.hero p.sub{color:var(--mute);font-size:16px;max-width:460px;margin-top:26px}
+.menu{display:grid;gap:10px;justify-content:center;margin-top:28px}
+.menu button{width:min(330px,82vw);font-size:11px;padding:14px 16px;text-align:left;background:#0c1226ee}
+.menu button:hover{background:#1c2a5a}.menu button.go{background:var(--gold)}.menu button.go:hover{background:#fff58a}
+#nav{background:#04060f}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes rise{to{transform:translateY(-340px) translateX(12px);opacity:0}}
 @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.7)}100%{transform:scale(1.15)}}
@@ -173,32 +184,49 @@ body{font-size:18px;line-height:1.35}.mute{font-size:16px}
 </head>
 <body>
 <main>
-<nav id="nav"><button data-go="top" class="brand"><span id="logo"></span> scillion.io</button><span class="links"><button data-go="game">Play</button><button data-go="how">How to play</button><button data-go="tiers">Depth ladder</button><button data-go="about">About</button><button id="mute">Sound: on</button></span></nav>
+<nav id="nav"><button data-go="top" class="brand"><span id="logo"></span> scillion.io</button><span class="links"><button id="mute">Sound: on</button></span></nav>
 
 <section id="setup">
-<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin"><span id="logo2" hidden></span><h1>scillion.io</h1>
-<p>Rare-answer trivia for every 2027 Science Olympiad event. Any correct answer counts — but the rarer your answer, the deeper you sink.</p>
-<button class="go" data-go="game">Play now</button></div></div>
-<div class="card" id="game">
-<h2>1 · Pick your events</h2>
+<div id="top" class="hero"><canvas id="hcv" aria-hidden="true"></canvas><div class="heroin"><span id="logo2" hidden></span><h1>SCILLION</h1>
+<p>one in infinity.</p>
+<div class="menu">
+<button class="go" id="daily">Daily dive</button>
+<button id="unl">∞ Unlimited</button>
+<button data-go="game">Event packs</button>
+<button data-go="arch">⟲ Archive</button>
+<button data-go="tiers">My Scillion</button>
+<button data-go="how">How to play</button>
+</div>
+<p class="sub">Rare-answer trivia for every 2027 Science Olympiad event. The rarer your answer, the deeper you sink.</p>
+</div></div>
+<div class="card pan hide" id="arch">
+<h2>Archive</h2>
+<p class="mute">Replay any daily dive from the last ten days. Everyone gets the same seven prompts on the same day.</p>
+<div class="menu" id="archl"></div>
+</div>
+<div class="card pan hide" id="game">
+<h2>Event packs</h2>
+<p class="mute">Pick the events you want, then dive. Questions only come from your picks.</p>
 <div class="row" id="divs">
 <button data-d="BC" class="on">Both divisions</button><button data-d="B">Division B</button><button data-d="C">Division C</button>
 <span style="flex:1"></span><button id="all">All</button><button id="none">None</button>
 </div>
 <div class="chips" id="chips"></div>
 <p class="mute" id="count"></p>
-<div class="row" style="margin-top:12px"><button class="go" id="start">Start the dive</button><button id="daily">Daily dive</button><span class="mute" id="best"></span></div>
+<div class="row" style="margin-top:12px"><button class="go" id="start">Begin descent</button><span class="mute" id="best"></span></div>
 </div>
-<div class="card" id="how">
+<div class="card pan hide" id="how">
 <h2>How to play</h2>
+<p class="mute">Scillion is an unofficial, fan-made study game. It is not affiliated with Science Olympiad or with Krillion, the rare-answer trivia game that inspired the format.</p>
 <div class="how"><div><b>1</b>Each dive is 7 open-ended prompts. You get 25 seconds to type one answer.</div><div><b>2</b>Any correct answer counts, and spelling slips are corrected. Rarer answers score more.</div><div><b>3</b>Tap the sea to skip the animation. Your fish dives, your new depth is revealed, and it transforms into the creature for the rarity you reached.</div></div>
 </div>
-<div class="card" id="tiers">
-<h2>The depth ladder</h2>
+<div class="card pan hide" id="tiers">
+<h2>My Scillion</h2>
+<p id="best2"></p>
 <p class="mute">Every point is 10 m of depth. The six classic tiers are all here, and four more keep going below the 7,000 m trench floor — all the way to One in Infinity. Below even that is one rarity that only a few prompts have.</p>
 <div class="lad" id="ladder"></div>
 </div>
-<div class="card" id="about">
+<div class="card pan hide" id="about">
 <h2>About</h2>
 <p>Scillion is an unofficial, fan-made study game. It is not affiliated with Science Olympiad or with Krillion, the rare-answer trivia game that inspired the format.</p>
 </div>
@@ -352,7 +380,7 @@ function muteLbl(){$("mute").textContent="Sound: "+(snd?"on":"off")}
 $("mute").onclick=()=>{snd=!snd;try{localStorage.setItem("sdd-snd",snd?"1":"0")}catch(e){}muteLbl();if(snd){audio();beep(660,.08)}};
 function audio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state=="suspended")AC.resume().catch(()=>{})}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function dailyPick(){let s=0;for(const c of today())s=(s*31+c.charCodeAt(0))>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function dailyPick(d){let s=0;for(const c of (d||today()))s=(s*31+c.charCodeAt(0))>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const a=P.slice();for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,N)}
 function drawLadder(){$("ladder").innerHTML=T.map((t,i)=>i==10&&!found()?`<div class="sec"><span>? ? ?</span><span>you weren't meant to find this</span></div>`:`<div class="${i==9?"inf":i==10?"sec":""}" style="--t:${t[2]};--d:${DBG[i]}"><span>${pix(C[i],30)} ${i==9?"∞ ":""}${t[0]}</span><span>${t[1]} pts · ${(t[1]*10).toLocaleString()} m${col[i]?" · caught ×"+col[i]:""}</span></div>`).join("")}
 function drawChips(){
@@ -365,7 +393,7 @@ $("divs").onclick=e=>{const d=e.target.dataset.d;if(!d)return;div=d;[...$("divs"
 $("chips").onclick=e=>{const v=e.target.dataset.e;if(!v)return;sel.has(v)?sel.delete(v):sel.add(v);drawChips()};
 $("all").onclick=()=>{sel=new Set(events);drawChips()};$("none").onclick=()=>{sel.clear();drawChips()};
 function best(v){try{const b=+localStorage.getItem("sdd-best")||0;if(v>b)localStorage.setItem("sdd-best",v);return Math.max(b,v||0)}catch(e){return v||0}}
-function showBest(){drawLadder();const b=best(0);$("best").textContent=b?`Your deepest dive: ${(b*10).toLocaleString()} m`:""}
+function showBest(){drawLadder();const td=dres[today()];$("daily").textContent="Daily dive"+(td!=null?" · ✓ "+(td*10).toLocaleString()+" m":"");$("best2").textContent=best(0)?"Your deepest dive: "+(best(0)*10).toLocaleString()+" m":"No dives yet. Your deepest dive and every creature you catch show up here.";const b=best(0);$("best").textContent=b?`Your deepest dive: ${(b*10).toLocaleString()} m`:""}
 function show(id){["setup","play","end"].forEach(s=>$(s).classList.toggle("hide",s!=id))}
 const key=p=>p.ev+"|"+p.q;let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem("sdd-seen")||"[]"))}catch(e){}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -391,7 +419,7 @@ function setMe(ch,sz){$("me").firstElementChild.innerHTML=pix(ch,sz||100)}
 function countDepth(a,b){let k=0;const t=setInterval(()=>{k++;if(k>=12){clearInterval(t);hud()}else $("depth").textContent=Math.round((a+(b-a)*k/12)*10).toLocaleString()+" m"},125)}
 function morph(ti,now){const me=$("me"),to=C[ti],from=cur;let k=now?8:0;clearInterval(mt);sfx.tier(ti);const step=()=>{k++;setMe(k%2?to:from,ti>=9?124:100);me.classList.toggle("evo",k<9);OC.sil=k<9;if(k>=9){clearInterval(mt);cur=to;me.classList.toggle("glow",ti==9);me.classList.toggle("glitch",ti==10);OC.glitch=ti==10;OC.scale=ti>=9?3:2;me.classList.remove("pop");void me.offsetWidth;me.classList.add("pop");burst(T[ti][2]);rays(ti);
   $("morph").innerHTML=`${ti==10?"You weren't meant to find this…<br>":""}Your fish turned into a ${CN[ti]}!<br><b style="background:${T[ti][2]}">${ti==9?"∞ ":""}${T[ti][0]}</b>`}};if(now)step();else mt=setInterval(step,110)}
-function hud(){$("prog").innerHTML=`<span class="pips">${dive.map((_,i)=>i<log.length?`<i style="background:${log[i].m?T[log[i].m.ti][2]:"#5f574f"}"></i>`:i==idx?`<i class="now"></i>`:"<i></i>").join("")}</span>Prompt ${Math.min(idx+1,dive.length)} of ${dive.length}`;$("depth").textContent=(score*10).toLocaleString()+" m"+(infHits?" + ∞":"");document.body.style.setProperty("--bg",score>700?"#05070f":score>350?"#101a3a":"#1d2b53")}
+function hud(){$("prog").innerHTML=`<span class="pips">${dive.map((_,i)=>i<log.length?`<i style="background:${log[i].m?T[log[i].m.ti][2]:"#5f574f"}"></i>`:i==idx?`<i class="now"></i>`:"<i></i>").join("")}</span>Prompt ${Math.min(idx+1,dive.length)} of ${dive.length}`;$("depth").textContent=(score*10).toLocaleString()+" m"+(infHits?" + ∞":"");document.body.style.setProperty("--bg","#070b1a")}
 function ask(){const p=dive[idx];hud();$("ask").classList.remove("hide");$("res").classList.add("hide");$("ev").textContent=p.ev+" · Division "+(p.div=="BC"?"B & C":p.div);$("q").textContent=p.q;$("q").classList.remove("in");void $("q").offsetWidth;$("q").classList.add("in");rays(-1);OC.sil=false;$("ans").value="";$("msg").textContent="";$("morph").textContent="";acHide();$("hint").disabled=!hints;$("hint").textContent=hints?"Hint (1 left)":"Hint used";$("ans").focus({preventScroll:true});$("play").scrollIntoView({block:"start"});
   left=SEC;bar();clearInterval(tick);tick=setInterval(()=>{left-=.25;bar();if(left>0&&left<=5&&left%1==0)sfx.tick();if(left<=0){const m=match(p,$("ans").value);finish(m,$("ans").value)}},250)}
 function bar(){const i=$("timer").firstElementChild;i.style.width=Math.max(0,left/SEC*100)+"%";i.style.background=left<6?"var(--red)":"var(--acc)";$("timer").classList.toggle("low",left<6&&left>0)}
@@ -411,22 +439,27 @@ function finish(m,raw){clearInterval(tick);const p=dive[idx],pts=m?T[m.ti][1]:0;
   if(m){$("morph").textContent="Diving…";seaDive(m.ti,pts);sfx.dive();clearInterval(scr);scr=setInterval(()=>{$("depth").textContent=String(Math.random()*90000+1000|0).replace(/\B(?=(\d{3})+$)/,",")+" m"},70);$("mark").textContent="tap the sea to skip";const land=()=>{$("mark").textContent="";clearInterval(scr);seaLand();sfx.land();hud();const l=$("depth");l.classList.remove("lock");void l.offsetWidth;l.classList.add("lock");seaMove();$("morph").innerHTML=`+${(pts*10).toLocaleString()} m deeper<br>Depth: ${(score*10).toLocaleString()} m${infHits?" + ∞":""}`};pend=[setTimeout(land,1900),setTimeout(()=>morph(m.ti),3100),setTimeout(reveal,4700)];skipFn=()=>{pend.forEach(clearTimeout);$("sea").querySelectorAll(".streak,.zone").forEach(e=>e.remove());land();morph(m.ti,true);reveal()}}
   else{const me=$("me");me.classList.remove("shake");void me.offsetWidth;me.classList.add("shake");OC.bump();$("morph").textContent="No catch — your fish stays put.";sfx.miss();reveal()}}
 $("next").onclick=()=>{idx++;idx<dive.length?ask():end()};
-function end0(){show("end");best(score);$("end").querySelector("h2").textContent=isDaily?"Daily dive complete · "+today():"Dive complete";const m=score*10;$("big").textContent=m.toLocaleString()+" m"+(infHits?"  + ∞":"");
+function end0(){show("end");best(score);$("end").querySelector("h2").textContent=isDaily?"Daily dive complete · "+dailyDate:"Dive complete";const m=score*10;$("big").textContent=m.toLocaleString()+" m"+(infHits?"  + ∞":"");
   $("zone").textContent=infHits?`You hit One in Infinity ${infHits} time${infHits>1?"s":""}. There is no floor down here.`:m>7000?"You broke through the 7,000 m trench floor into the deep beyond.":m>=4000?"Deep-cut territory. The trench floor is at 7,000 m.":"Still in the shallows — go for rarer answers to sink deeper.";
   $("sum").innerHTML=log.map(l=>`<div><span>${l.p.ev}: ${l.m?l.m.name:"—"}</span><span style="color:${l.m?T[l.m.ti][2]:"#8fb3c0"}">${l.m?T[l.m.ti][0]+" +"+l.pts:"No catch"}</span></div>`).join("");
   $("rar").innerHTML=T.map((t,i)=>{const n=log.filter(l=>l.m&&l.m.ti==i).length;if(i==10&&!n)return `<div class="sec off"><span>? ? ?</span><span>—</span></div>`;return `<div class="${n?"":"off"}${i==9?" inf":i==10?" sec":""}" style="--t:${t[2]};--d:${DBG[i]}"><span>${pix(C[i],30)} ${i==9?"∞ ":""}${t[0]}</span><span>${n?"× "+n:"—"} · ${t[1]} pts</span></div>`}).join("")}
-function end(){end0();window.scrollTo(0,0);const big=$("big"),fin=big.textContent,m=score*10;let k=0;const t=setInterval(()=>{k++;if(k>=16){clearInterval(t);big.textContent=fin;big.classList.add("lock")}else big.textContent=Math.round(m*k/16).toLocaleString()+" m"},55);big.classList.remove("lock");
+function end(){end0();if(isDaily){dres[dailyDate]=Math.max(dres[dailyDate]||0,score);try{localStorage.setItem("sdd-daily",JSON.stringify(dres))}catch(e){}}window.scrollTo(0,0);const big=$("big"),fin=big.textContent,m=score*10;let k=0;const t=setInterval(()=>{k++;if(k>=16){clearInterval(t);big.textContent=fin;big.classList.add("lock")}else big.textContent=Math.round(m*k/16).toLocaleString()+" m"},55);big.classList.remove("lock");
   document.querySelectorAll("#sum div,#rar div").forEach((e,i)=>{e.style.animationDelay=(.3+i*.07)+"s"})}
-$("start").onclick=()=>start();$("again").onclick=()=>start();$("daily").onclick=()=>start(dailyPick());$("back").onclick=()=>{show("setup");showBest()};
+$("start").onclick=()=>start();$("again").onclick=()=>start();let dailyDate=today(),dres={};try{dres=JSON.parse(localStorage.getItem("sdd-daily")||"{}")}catch(e){}
+$("daily").onclick=()=>{dailyDate=today();start(dailyPick())};
+$("unl").onclick=()=>{sel=new Set(events);div="BC";[...$("divs").querySelectorAll("[data-d]")].forEach(b=>b.classList.toggle("on",b.dataset.d=="BC"));drawChips();start()};
+function panel(id){document.querySelectorAll(".pan").forEach(e=>e.classList.toggle("hide",e.id!=id));if(id=="arch")drawArch();showBest()}
+function drawArch(){let o="";for(let i=0;i<10;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");o+=`<button data-day="${k}">${i?k:"Today"}${dres[k]!=null?" · ✓ "+(dres[k]*10).toLocaleString()+" m":""}</button>`}$("archl").innerHTML=o}
+$("archl").onclick=e=>{const k=e.target.dataset.day;if(!k)return;dailyDate=k;start(dailyPick(k))};$("back").onclick=()=>{show("setup");showBest()};
 $("logo").innerHTML=pix("🌊",22);$("logo2").innerHTML=pix("🌊",84);
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;clearInterval(tick);clearInterval(trail);clearInterval(mt);clearInterval(scr);pend.forEach(clearTimeout);skipFn=null;show("setup");showBest();const t=$(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});let acTo=null;function acHide(){acTo=null;$("ac").classList.add("hide")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;clearInterval(tick);clearInterval(trail);clearInterval(mt);clearInterval(scr);pend.forEach(clearTimeout);skipFn=null;show("setup");showBest();const t=$(b.dataset.go);if(t&&t.classList.contains("pan"))panel(t.id);else document.querySelectorAll(".pan").forEach(e=>e.classList.add("hide"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});let acTo=null;function acHide(){acTo=null;$("ac").classList.add("hide")}
 function acCheck(){const raw=$("ans").value.trim(),m=raw.length>=4?match(dive[idx],raw):null;if(m&&m.fix&&norm(m.name)!=norm(raw)){acTo=m.name;$("ac").innerHTML="Autocorrect: "+raw.replace(/[<&]/g,"")+" → <b>"+m.name+"</b> · tap or press Tab";$("ac").classList.remove("hide")}else acHide()}
 function acApply(){if(!acTo)return false;$("ans").value=acTo;acHide();$("ans").focus();return true}
 $("ans").addEventListener("input",acCheck);$("ac").onclick=acApply;
 $("ans").addEventListener("keydown",e=>{if(e.key=="Tab"&&acTo){e.preventDefault();acApply()}});
 $("sea").onclick=()=>{if(skipFn)skipFn()};
 $("hint").onclick=()=>{if(!hints)return;hints=0;const p=dive[idx];let t=[3,2,4,0].map(i=>p.tiers[i]).find(x=>x.length),a=t[Math.random()*t.length|0][0];$("hint").disabled=true;$("hint").textContent="Hint used";$("msg").textContent=`Hint: one answer starts with “${a[0].toUpperCase()}” and has ${a.replace(/[^A-Za-z0-9]/g,"").length} letters.`;$("ans").focus()};
-$("share").onclick=()=>{const txt=`scillion.io ${isDaily?"Daily dive "+today():"dive"} — ${(score*10).toLocaleString()} m${infHits?" + ∞":""}\n`+log.map(l=>l.m?C[l.m.ti]:"❌").join(" ");const fail=()=>{$("sharetxt").textContent=txt};try{navigator.clipboard.writeText(txt).then(()=>{$("share").textContent="Copied!"},fail)}catch(e){fail()}};
+$("share").onclick=()=>{const txt=`scillion.io ${isDaily?"Daily dive "+dailyDate:"dive"} — ${(score*10).toLocaleString()} m${infHits?" + ∞":""}\n`+log.map(l=>l.m?C[l.m.ti]:"❌").join(" ");const fail=()=>{$("sharetxt").textContent=txt};try{navigator.clipboard.writeText(txt).then(()=>{$("share").textContent="Copied!"},fail)}catch(e){fail()}};
 try{const c=document.createElement("canvas");c.width=24;c.height=96;const x=c.getContext("2d"),th=[10,14,12,18,16,20,14,10,8,12,18,22,20,16,12,14,10,8,12,16,20,18,14,12];
   th.forEach((t,r)=>{const y=r*4;x.fillStyle="#12314a";x.fillRect(0,y,t,4);x.fillStyle="#0b2033";x.fillRect(0,y+3,t,1);x.fillStyle="#2f7d8c";x.fillRect(t-2,y,2,3);x.fillStyle="#1c5266";x.fillRect(t-5,y+1,2,1);
     if(r%5==2){x.fillStyle="#ff77a8";x.fillRect(t,y+1,2,2);x.fillRect(t+2,y,1,1)}if(r%7==4){x.fillStyle="#ffa300";x.fillRect(t,y,1,3);x.fillRect(t+1,y+1,1,1)}if(r%6==0){x.fillStyle="#00a04a";x.fillRect(t,y,1,4);x.fillRect(t+1,y-2,1,3)}});
@@ -478,7 +511,7 @@ function Ocean(cv,o){o=o||{};const st={depth:0,scroll:0,cur:"🐟",sil:false,gli
     if(st.flash>0){x.globalAlpha=Math.min(1,st.flash);x.fillStyle=st.fcol;x.fillRect(-6,-6,W+12,H+12);x.globalAlpha=1;st.flash-=dt*1.8}}
   requestAnimationFrame(frame);return Object.assign(st,api)}
 
-const OC=Ocean($("cv"),{h:200,surf:30,cy:70}),HERO=Ocean($("hcv"),{h:150,surf:117,cy:136,cx:.2,scale:1});
+const OC=Ocean($("cv"),{h:200,surf:30,cy:70}),HERO=Ocean($("hcv"),{h:170,surf:-400,cy:84,cx:.13,scale:1});HERO.depth=3200;HERO.scroll=600;
 function seaReset(){OC.reset();$("sea").querySelectorAll(".zone").forEach(e=>e.remove());seaMove()}
 function seaMove(){$("mark").textContent=""}
 function seaDive(ti,pts){zones(pts||0);OC.diveTo(score*10,ti)}
